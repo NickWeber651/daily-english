@@ -383,6 +383,71 @@ input.answer:focus{border-color:var(--accent); outline:none; background:var(--sh
 
 .copybox{width:100%; min-height:130px; font-size:.8rem; font-family:var(--sans)}
 
+
+/* ============================================================
+   LÜCKENTEXT
+   ============================================================ */
+.gtext{font-family:var(--serif); font-size:1.06rem; line-height:1.75; color:var(--ink-3)}
+.gtext .cur{color:var(--ink)}
+.slot{
+  display:inline-block; padding:0 6px; margin:0 1px; border-radius:var(--r-s);
+  font-family:var(--sans); font-size:.78rem; font-weight:600; line-height:1.6;
+  background:var(--sheet-3); color:var(--ink-3); white-space:nowrap; vertical-align:1px;
+}
+.slot.now{background:var(--accent-soft); color:var(--accent); box-shadow:inset 0 -2px 0 var(--accent)}
+.slot.ok{background:var(--right-soft); color:var(--right); font-family:var(--serif); font-size:1rem; font-weight:600}
+.slot.bad{background:var(--wrong-soft); color:var(--wrong); font-family:var(--serif); font-size:1rem; font-weight:600}
+.slot.bad s{opacity:.7; margin-right:4px}
+.gtext .w{font-size:1.06rem; padding:2px 3px; color:var(--ink)}
+.sigmark{background:var(--amber-soft); color:var(--amber); border-radius:4px; padding:0 3px; font-weight:600}
+
+.chips{display:flex; flex-wrap:wrap; gap:7px}
+.chip{
+  min-height:44px; padding:9px 13px; border:1px solid var(--line-2); border-radius:var(--r-m);
+  background:var(--sheet); color:var(--ink); font-size:.9rem; font-weight:600; cursor:pointer;
+  box-shadow:var(--shadow-1); text-align:left;
+}
+.chip:hover{background:var(--sheet-2)}
+.chip.sel{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+.chip.right{background:var(--right-soft); border-color:var(--right); color:var(--right)}
+.chip.wrong{background:var(--wrong-soft); border-color:var(--wrong); color:var(--wrong); text-decoration:line-through}
+.chip.used{opacity:.4; text-decoration:line-through}
+.chip.en{font-family:var(--serif); font-weight:600; font-size:1.02rem}
+.chips.col{flex-direction:column}
+.chips.col .chip{width:100%}
+.boxrow{display:flex; flex-wrap:wrap; gap:6px 12px; font-size:.9rem; font-weight:600; color:var(--ink-2)}
+.boxrow span.used{text-decoration:line-through; color:var(--ink-3); font-weight:400}
+
+.ask{font-size:.98rem; font-weight:700; color:var(--ink)}
+.trail{display:flex; flex-wrap:wrap; gap:5px; font-size:.74rem}
+.trail span{padding:2px 8px; border-radius:100px; background:var(--sheet-3); color:var(--ink-2)}
+.trail span.ok{background:var(--right-soft); color:var(--right)}
+.trail span.no{background:var(--wrong-soft); color:var(--wrong)}
+.why p + p{margin-top:7px}
+.why{font-size:.9rem; color:var(--ink-2); line-height:1.5}
+.why b{color:var(--ink)}
+
+.toggle{
+  flex:0 0 auto; width:44px; height:26px; border-radius:100px; background:var(--line-2); position:relative;
+  transition:background .15s;
+}
+.toggle::after{
+  content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%;
+  background:var(--sheet); box-shadow:var(--shadow-1); transition:left .15s;
+}
+.toggle.on{background:var(--accent)}
+.toggle.on::after{left:21px}
+
+.bars{display:flex; flex-direction:column; gap:10px}
+.bar-row{display:flex; flex-direction:column; gap:4px}
+.bar-row .bl{display:flex; justify-content:space-between; gap:8px; font-size:.84rem; color:var(--ink-2)}
+.bar-row .bl b{font-variant-numeric:tabular-nums; color:var(--ink)}
+.bar-row .bt{height:6px; border-radius:3px; background:var(--sheet-3); overflow:hidden}
+.bar-row .bt > i{display:block; height:100%; background:var(--wrong); border-radius:3px}
+.bar-row .bt > i.good{background:var(--right)}
+.bar-row .bt > i.mid{background:var(--amber)}
+.bar-row small{font-size:.74rem; color:var(--ink-3)}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
 }
@@ -413,624 +478,13 @@ input.answer:focus{border-color:var(--accent); outline:none; background:var(--sh
 <script>
 "use strict";
 
+
 /* ============================================================
-   INHALT — 26 Einheiten, nur M3W-Stoff (Wortschatz: siehe VOCAB und WORDFORM weiter unten)
-   Grundlage: Kursprogramm „English for Business Computing" (Tenses active/passive,
-   Adjective/Adverb, Conditional Clauses 1–3) und die Altklausuren SS18 und
-   WiSe 2020/21 (Relativsätze, Conditionals, Übersetzen Deutsch → Englisch).
+   DAILY ENGLISH — nur, was in der M3W-Klausur drankommt:
+   Lückentexte (Wortbildung, Grammatik, deutscher Wortkasten, Präpositionen
+   bei Trends) mit Begründung bei jeder Lücke, dazu Definieren und Begriff finden.
+   Essay, Reading und Oral laufen im Chat mit Claude.
    ============================================================ */
-const BLOCKS = [
-  {from:1,  to:10, short:"Zeiten",     name:"Zeiten"},
-  {from:11, to:16, short:"Passiv & If", name:"Passiv & Conditionals"},
-  {from:17, to:21, short:"Satzbau",    name:"Relativsätze, Adjektiv/Adverb, Verbindungswörter"},
-  {from:22, to:26, short:"Kurs",       name:"Kursthemen: Trends, Meetings, Meinung, Präsentation"}
-];
-const blockOf = i => BLOCKS.find(b => i + 1 >= b.from && i + 1 <= b.to) || BLOCKS[0];
-const areaOf = i => blockOf(i).short;
-
-const UNITS = [
-/* ---------- Zeiten (aktiv) ---------- */
-{t:"Present Simple oder Progressive",
- g:"Present Simple für Gewohnheiten, Fakten und Abläufe. Present Progressive für das, was gerade oder in dieser Phase läuft. Deutsch macht diesen Unterschied nicht, deshalb fällt er beim Schreiben leicht unter den Tisch.",
- ex:["We usually order from two suppliers.","At the moment we are looking for a third one."],
- err:"„Ich arbeite gerade am Bericht\" ist nicht <b>I work on the report</b>, sondern <b>I am working on the report</b>. Ohne <b>am</b> klingt es, als wäre das dein Beruf.",
- fix:[
-  {s:"Sorry, I can't talk right now — I work on the quarterly report.", i:8, fix:"am working",
-   why:"Es passiert genau jetzt → Present Progressive. <b>I work on reports</b> hieße: das ist generell mein Job."},
-  {s:"Every day our warehouse is closing at six.", i:5, fix:"closes", full:"Every day our warehouse closes at six.",
-   why:"<b>Every day</b> ist eine Gewohnheit → Present Simple. Das <b>is</b> fällt komplett weg."},
-  {s:"I am knowing the answer to that question.", i:2, fix:"know", full:"I know the answer to that question.",
-   why:"<b>know, understand, want, need, like, believe</b> beschreiben Zustände. Sie stehen nie in der -ing-Form."}],
- tr:[
-  {de:"Wir suchen im Moment einen neuen Lieferanten.", en:"At the moment we are looking for a new supplier.",
-   tip:"<b>At the moment</b> ist das klarste Signalwort für Progressive."},
-  {de:"Die Firma stellt jedes Jahr ungefähr zwanzig Leute ein.", en:"The company hires about twenty people every year.",
-   tip:"<b>every year</b> = Gewohnheit, also Simple. Und das <b>-s</b> bei <b>hires</b> nicht vergessen."},
-  {de:"Ich brauche die Zahlen bis Freitag.", en:"I need the figures by Friday.",
-   tip:"<b>need</b> ist ein Zustandsverb — <b>I am needing</b> gibt es nicht."}],
- wr:{p:"Beschreib deinen Job oder dein Studium: drei Sätze darüber, was normalerweise abläuft, und drei darüber, woran du gerade in diesen Wochen sitzt.",
-  short:"Zwei Sätze mit „normalerweise\", zwei mit „gerade jetzt\".",
-  ph:["I usually work on …","Once a week we …","At the moment I am …","This month we are trying to …","Normally the team meets …","Right now I am dealing with …"],
-  ck:["Alles Regelmäßige im Simple?","Alles, was gerade läuft, mit am/is/are + -ing?","Kein know / want / need in der -ing-Form?"]}},
-
-{t:"Das -s in der dritten Person",
- g:"Bei he, she, it und jedem einzelnen Ding oder Namen bekommt das Verb im Present Simple ein -s. Das ist der Fehler, der einem Muttersprachler sofort ins Ohr springt.",
- ex:["The department sends the report every Monday.","She works in purchasing, he works in sales."],
- err:"<b>She work</b> ❌ → <b>She works</b> ✅. Aber nach <b>does</b> fällt das -s wieder weg: <b>She doesn't works</b> ❌ → <b>She doesn't work</b> ✅.",
- fix:[
-  {s:"Our supplier deliver on Tuesdays and Fridays.", i:2, fix:"delivers",
-   why:"<b>Our supplier</b> ist einer, zählt also als he/she/it. Das Verb braucht das <b>-s</b>."},
-  {s:"He doesn't works in the head office anymore.", i:2, fix:"work",
-   why:"Das <b>-s</b> steckt schon in <b>doesn't</b>. Danach kommt immer die Grundform."},
-  {s:"The manager go to Vienna twice a month.", i:2, fix:"goes",
-   why:"Nach <b>-o</b> wird das -s zu <b>-es</b>: go → goes, do → does, watch → watches."}],
- tr:[
-  {de:"Sie arbeitet in der Personalabteilung.", en:"She works in the human resources department.",
-   tip:"<b>works</b>, nicht <b>work</b>. Der häufigste Fehler überhaupt — und der billigste Punktverlust."},
-  {de:"Die Firma zahlt keine Provision.", en:"The company doesn't pay a commission.",
-   tip:"<b>doesn't</b> trägt das -s schon. Danach <b>pay</b>, nicht <b>pays</b>."},
-  {de:"Wer kümmert sich um die Beschwerden?", en:"Who deals with the complaints?",
-   tip:"<b>Who</b> zählt als dritte Person Einzahl: <b>deals</b>."}],
- wr:{p:"Stell drei Leute aus deinem Umfeld vor — Kollegen, Freunde, Familie. Je zwei Sätze: was diese Person macht und was sie nicht macht.",
-  short:"Drei Sätze über eine Person: was sie macht, nicht macht, und wie oft.",
-  ph:["He works as a …","She is responsible for …","He doesn't like …","She deals with …","He usually starts at …","She never …"],
-  ck:["Hat jedes Verb nach he/she/it ein -s?","Nach doesn't wieder die Grundform?","go → goes, do → does, watch → watches beachtet?"]}},
-
-{t:"Past Simple oder Present Perfect",
- g:"Past Simple, wenn klar ist wann. Present Perfect, wenn nur das Ergebnis zählt und der Zeitpunkt offen bleibt. Das deutsche Perfekt deckt beides ab, deshalb ist das ein Dauerfehler.",
- ex:["We launched the product in March.","We have already launched the new product."],
- err:"„Ich habe ihn gestern getroffen\" ist <b>I met him yesterday</b>, nicht <b>I have met him yesterday</b>. Sobald eine feste Zeitangabe im Satz steht, muss Past Simple her.",
- fix:[
-  {s:"I have spoken to the supplier last Thursday.", i:1, fix:"", full:"I spoke to the supplier last Thursday.",
-   why:"<b>last Thursday</b> ist ein fester Zeitpunkt → Past Simple. <b>have</b> fällt weg und <b>spoken</b> wird zu <b>spoke</b>."},
-  {s:"Have you worked there in 2019?", i:0, fix:"Did", full:"Did you work there in 2019?",
-   why:"<b>in 2019</b> ist abgeschlossen → Past Simple. Nach <b>Did</b> steht die Grundform: <b>work</b>."},
-  {s:"We didn't received your invoice yet.", i:1, fix:"haven't", full:"We haven't received your invoice yet.",
-   why:"<b>yet</b> gehört zum Present Perfect. Es geht um den Stand jetzt, nicht um einen Zeitpunkt."}],
- tr:[
-  {de:"Wir haben den Vertrag letzten Monat gekündigt.", en:"We cancelled the contract last month.",
-   tip:"<b>last month</b> → Past Simple, ganz ohne <b>have</b>."},
-  {de:"Ich habe noch nie in England gearbeitet.", en:"I have never worked in England.",
-   tip:"Erfahrung ohne Zeitpunkt → Present Perfect. <b>never, ever, already, yet</b> sind die Signalwörter."},
-  {de:"Die Preise sind dieses Jahr dreimal gestiegen.", en:"Prices have risen three times this year.",
-   tip:"<b>this year</b> läuft noch → Present Perfect. Bei <b>last year</b> müsste Past Simple stehen."}],
- wr:{p:"Schreib über eine Aufgabe, die du wirklich erledigt hast: erst was wann passiert ist, dann was bis heute daraus geworden ist.",
-  short:"Zwei Sätze mit fester Zeitangabe, zwei mit already, yet oder never.",
-  ph:["Two weeks ago I started …","In the end we decided to …","Since then the situation has …","I have already finished …","We haven't solved … yet.","It has been a useful experience."],
-  ck:["Steht bei jeder festen Zeitangabe Past Simple?","Present Perfect nur da, wo kein Zeitpunkt genannt ist?","already / yet / never / ever richtig eingebaut?"]}},
-
-{t:"since, for und ago",
- g:"since nennt den Startpunkt, for die Dauer, ago den Abstand zu heute. Deutsch benutzt für alle drei gern „seit\" — im Englischen sind das drei verschiedene Sätze.",
- ex:["I have worked here since 2021.","I have worked here for four years.","I started here four years ago."],
- err:"<b>I work here since 2021</b> ❌ — mit <b>since</b> und <b>for</b> muss Present Perfect her: <b>I have worked here since 2021</b> ✅.",
- fix:[
-  {s:"We are waiting for an answer since Monday.", i:1, fix:"have been", full:"We have been waiting for an answer since Monday.",
-   why:"<b>since</b> zwingt zum Perfect: <b>have been waiting</b>. Present Progressive allein reicht nicht."},
-  {s:"She has been with the company since five years.", i:6, fix:"for",
-   why:"<b>five years</b> ist eine Dauer, kein Startpunkt → <b>for</b>. <b>since</b> nur bei 2019, Monday, last week."},
-  {s:"I have handed in my notice three weeks ago.", i:1, fix:"", full:"I handed in my notice three weeks ago.",
-   why:"<b>ago</b> verlangt immer Past Simple. <b>have … ago</b> gibt es nicht."}],
- tr:[
-  {de:"Ich lerne seit acht Monaten Englisch.", en:"I have been learning English for eight months.",
-   tip:"Dauer → <b>for</b>, und Perfect Progressive, weil es noch läuft."},
-  {de:"Wir kennen den Lieferanten seit 2019.", en:"We have known the supplier since 2019.",
-   tip:"Startpunkt → <b>since</b>. <b>know</b> nie mit -ing, deshalb <b>have known</b>."},
-  {de:"Sie hat vor zwei Jahren gekündigt.", en:"She resigned two years ago.",
-   tip:"<b>ago</b> → Past Simple, kein <b>have</b>."}],
- wr:{p:"Wie lange machst du die Dinge in deinem Leben schon? Schreib über Job, Wohnort, Hobbys und eine Sache, die du aufgehört hast — mit since, for und ago.",
-  short:"Je ein Satz mit since, for und ago.",
-  ph:["I have lived in … since …","I have been doing … for … years.","I started … about … years ago.","Until two years ago I …","It has been a while since I …","I have known … since school."],
-  ck:["since + Zeitpunkt, for + Dauer?","Bei since und for: have/has + dritte Form?","ago immer mit Past Simple, nie mit have?"]}},
-
-{t:"Present Perfect Progressive",
- g:"have oder has been plus Verb-ing. Es geht um die Dauer einer Sache, die angefangen hat und noch läuft oder gerade eben erst aufgehört hat.",
- ex:["We have been negotiating for three hours.","She has been working here since April."],
- err:"Der Unterschied: <b>I have written three emails</b> zählt Ergebnisse. <b>I have been writing emails all morning</b> betont die Zeit, die draufgegangen ist.",
- fix:[
-  {s:"I have been knowing him for years.", i:3, fix:"known", full:"I have known him for years.",
-   why:"Zustandsverben wie <b>know, be, own, believe</b> gehen nicht in die Progressive-Form."},
-  {s:"How long are you working on this proposal?", i:2, fix:"have", full:"How long have you been working on this proposal?",
-   why:"<b>How long …?</b> fragt nach der Dauer bis jetzt → <b>have you been working</b>."},
-  {s:"She has been finished the report.", i:2, fix:"", full:"She has finished the report.",
-   why:"<b>finish</b> ist ein Ergebnis, keine Dauer → normales Present Perfect: <b>has finished</b>."}],
- tr:[
-  {de:"Wir verhandeln seit zwei Wochen über den Preis.", en:"We have been negotiating the price for two weeks.",
-   tip:"Dauer, läuft noch → <b>have been</b> plus -ing."},
-  {de:"Sie sitzt schon den ganzen Vormittag an der Präsentation.", en:"She has been working on the presentation all morning.",
-   tip:"<b>all morning</b> betont, wie viel Zeit draufging."},
-  {de:"Wie lange arbeitest du schon in dieser Branche?", en:"How long have you been working in this industry?",
-   tip:"Klassische Interviewfrage. Nie <b>How long are you working</b>."}],
- wr:{p:"Was beschäftigt dich gerade schon länger? Schreib über zwei Dinge, an denen du seit Wochen dran bist, und was bisher dabei rausgekommen ist.",
-  short:"Zwei Sätze mit have been + -ing, einer mit dem Ergebnis.",
-  ph:["I have been working on … for …","We have been trying to … since …","It has been taking longer than expected.","So far I have finished …","I have been thinking about …","Lately I have been …"],
-  ck:["have/has been + Verb-ing sauber gebaut?","Kein know / be / want in der -ing-Form?","Ergebnisse im normalen Perfect, Dauer in der Progressive?"]}},
-
-{t:"Past Progressive",
- g:"was oder were plus Verb-ing. Für das, was in der Vergangenheit gerade lief — meist als Hintergrund für etwas, das dazwischenkam.",
- ex:["I was working on the report when she called.","While we were discussing the price, the client left."],
- err:"Der Trick ist das Zusammenspiel: die lange Handlung im Past Progressive, die kurze im Past Simple. <b>I was driving when the phone rang.</b>",
- fix:[
-  {s:"I worked on the report when the phone rang.", i:1, fix:"was working",
-   why:"Die längere Handlung im Hintergrund steht im Past Progressive: <b>I was working</b>."},
-  {s:"While we were discuss the contract, he arrived.", i:3, fix:"discussing",
-   why:"Nach <b>were</b> kommt die -ing-Form: <b>were discussing</b>."},
-  {s:"They were wanting a discount at that time.", i:2, fix:"", full:"They wanted a discount at that time.",
-   why:"Zustandsverben wie <b>want, know, need</b> gehen nicht in die Progressive-Form: <b>They wanted</b>."}],
- tr:[
-  {de:"Ich arbeitete gerade am Bericht, als sie anrief.", en:"I was working on the report when she called.",
-   tip:"Lange Handlung Progressive, kurze Unterbrechung Simple."},
-  {de:"Während wir über den Preis sprachen, ging der Kunde.", en:"While we were talking about the price, the client left.",
-   tip:"<b>While</b> zieht fast immer die Progressive-Form nach sich."},
-  {de:"Was hast du gestern um drei gemacht?", en:"What were you doing yesterday at three?",
-   tip:"Uhrzeit in der Vergangenheit → Past Progressive."}],
- wr:{p:"Erzähl von einem Tag, an dem etwas dazwischenkam: was lief gerade, was hat es unterbrochen, wie ging es aus? Mindestens drei Past-Progressive-Sätze.",
-  short:"Drei Sätze: was gerade lief, was dazwischenkam.",
-  ph:["I was … when …","While we were …, …","At that moment I was …","Suddenly the phone rang.","It was raining, so we …","In the end everything was fine."],
-  ck:["Lange Handlung mit was / were + -ing?","Kurze Unterbrechung im Past Simple?","Kein want / know / need in der -ing-Form?"]}},
-
-{t:"Past Perfect",
- g:"had plus dritte Verbform. Für das, was vor einer anderen Vergangenheitshandlung schon passiert war. Man braucht es nur da, wo die Reihenfolge sonst unklar wäre.",
- ex:["When we arrived, the meeting had already started.","They had signed the contract before the prices went up."],
- err:"Nicht überall Past Perfect reinstreuen. Erzählst du der Reihe nach, reicht Past Simple: <b>I came in, sat down and opened my laptop.</b>",
- fix:[
-  {s:"When I arrived, the client already left.", i:6, fix:"had left.", full:"When I arrived, the client had already left.",
-   why:"Der Kunde war schon weg, <b>bevor</b> du ankamst. Die frühere Handlung geht eine Stufe zurück: <b>had left</b> — und <b>already</b> rutscht dabei zwischen <b>had</b> und <b>left</b>."},
-  {s:"She told me that she has finished the training.", i:5, fix:"had",
-   why:"Der Rahmensatz steht in der Vergangenheit (<b>told</b>), also rutscht der Nebensatz mit zurück."},
-  {s:"After we have checked the figures, we sent the report.", i:2, fix:"had",
-   why:"<b>After, before, by the time</b> plus Vergangenheit → <b>had checked</b>."}],
- tr:[
-  {de:"Als wir ankamen, hatte die Besprechung schon angefangen.", en:"When we arrived, the meeting had already started.",
-   tip:"Zwei Vergangenheiten in einem Satz: die frühere bekommt <b>had</b>."},
-  {de:"Er sagte, er habe die Rechnung nie bekommen.", en:"He said he had never received the invoice.",
-   tip:"Indirekte Rede in der Vergangenheit → alles eine Stufe zurück."},
-  {de:"Bevor sie die Stelle annahm, hatte sie in Irland gearbeitet.", en:"Before she took the job, she had worked in Ireland.",
-   tip:"Der spätere Satz steht im Past Simple, der frühere im Past Perfect."}],
- wr:{p:"Erzähl von einer Situation, in der etwas schiefging: was war vorher schon passiert, und was ist am Ende daraus geworden? Mindestens zweimal had plus dritte Form.",
-  short:"Drei Sätze über etwas, das schiefging — mindestens einer mit had.",
-  ph:["By the time I arrived, the … had already …","We had planned to …, but then …","Before that happened, I had …","It turned out that someone had …","In the end everything worked out.","Looking back, I should have …"],
-  ck:["Steht die frühere Handlung im Past Perfect?","had + dritte Form, nicht had + Grundform?","Nicht überall had — nur wo die Reihenfolge zählt?"]}},
-
-{t:"Past Perfect Progressive",
- g:"had been plus Verb-ing. Für das, was vor einem Punkt in der Vergangenheit schon eine Weile gelaufen war. Es betont die Dauer davor.",
- ex:["We had been waiting for two hours when the delivery finally arrived.","She had been working there for five years before she resigned."],
- err:"Unterschied zum Past Perfect: <b>I had written three emails</b> zählt das Ergebnis, <b>I had been writing emails all morning</b> betont die Zeit, die vorher draufging.",
- fix:[
-  {s:"We had waiting for two hours when the goods arrived.", i:2, fix:"been waiting",
-   why:"Nach <b>had</b> fehlt das <b>been</b>: <b>had been waiting</b>."},
-  {s:"She had been work there for five years before she left.", i:3, fix:"working",
-   why:"Nach <b>had been</b> kommt die -ing-Form: <b>had been working</b>."},
-  {s:"He had been knowing the client for years before the deal.", i:3, fix:"known", full:"He had known the client for years before the deal.",
-   why:"Zustandsverben wie <b>know</b> gehen auch hier nicht in die Progressive-Form: <b>had known</b>."}],
- tr:[
-  {de:"Wir hatten zwei Stunden gewartet, als die Lieferung endlich kam.", en:"We had been waiting for two hours when the delivery finally arrived.",
-   tip:"Dauer vor einem Punkt in der Vergangenheit."},
-  {de:"Sie hatte fünf Jahre dort gearbeitet, bevor sie kündigte.", en:"She had been working there for five years before she resigned.",
-   tip:"<b>for five years</b> ist eine Dauer, also Progressive."},
-  {de:"Ich war müde, weil ich den ganzen Tag telefoniert hatte.", en:"I was tired because I had been making calls all day.",
-   tip:"Der Grund lag davor und hat gedauert."}],
- wr:{p:"Erzähl von etwas, das lange lief, bevor es endlich klappte oder scheiterte: Wie lange ging es schon, und was kam dann? Mindestens drei Sätze mit had been.",
-  short:"Drei Sätze: wie lange etwas lief, bevor etwas passierte.",
-  ph:["I had been … for … when …","We had been trying to … before …","She had been working on … all week.","By that time I had been …","That was because I had been …","After that, everything changed."],
-  ck:["had been plus Verb-ing vollständig gebaut?","Dauer gemeint, nicht nur das Ergebnis?","Kein know / be / want in der -ing-Form?"]}},
-
-{t:"Zukunft: will, going to, Progressive",
- g:"will für spontane Entscheidungen, Versprechen und Vorhersagen. going to für Pläne und für das, was sich sichtbar abzeichnet. Present Progressive für feste Termine, Present Simple für Fahrpläne und feste Abläufe.",
- ex:["I'll send you the figures right away.","We are going to open a second branch.","I am meeting the auditor on Thursday.","The train leaves at 6.15."],
- err:"Deutsch hat nur „werden\". Englisch trennt sauber: <b>I'm meeting him at three</b> (Termin steht) ist etwas anderes als <b>I'll meet him</b> (gerade entschieden).",
- fix:[
-  {s:"Look at the clouds — it will rain.", i:6, fix:"is going to",
-   why:"Es gibt sichtbare Anzeichen → <b>going to</b>. <b>will</b> wäre eine reine Vermutung ohne Beleg."},
-  {s:"Don't worry, I am going to help you with that.", i:3, fix:"will", full:"Don't worry, I will help you with that.",
-   why:"Spontan angeboten, gerade in diesem Moment entschieden → <b>will</b>. <b>going to</b> wäre ein Plan von vorher."},
-  {s:"I will meet the supplier tomorrow at ten, it's in my calendar.", i:1, fix:"am meeting", full:"I am meeting the supplier tomorrow at ten, it's in my calendar.",
-   why:"Fester Termin mit Uhrzeit → Present Progressive. So redet man über den Kalender."}],
- tr:[
-  {de:"Ich schicke Ihnen die Unterlagen sofort.", en:"I'll send you the documents right away.",
-   tip:"Spontan zugesagt → <b>will</b>. Einer der häufigsten Sätze in Business-Mails."},
-  {de:"Wir werden nächstes Jahr eine zweite Filiale eröffnen.", en:"We are going to open a second branch next year.",
-   tip:"Fester Plan, schon beschlossen → <b>going to</b>."},
-  {de:"Ich treffe den Wirtschaftsprüfer am Donnerstag um neun.", en:"I am meeting the auditor on Thursday at nine.",
-   tip:"Termin steht im Kalender → Present Progressive."}],
- wr:{p:"Wie sieht deine nächste Woche aus? Schreib feste Termine, Pläne und eine Vorhersage — und benutz alle drei Zukunftsformen mindestens einmal.",
-  short:"Ein Termin, ein Plan, eine Vorhersage — je ein Satz.",
-  ph:["On Monday I am …","We are going to …","I think prices will …","I'll probably …","The meeting starts at …","By the end of the week I will have …"],
-  ck:["Feste Termine im Present Progressive?","Pläne mit going to?","Spontanes und Vorhersagen mit will?"]}},
-
-{t:"will have und will be doing",
- g:"will have plus dritte Form sagt, was bis zu einem Zeitpunkt fertig sein wird. will be plus Verb-ing sagt, was zu einem Zeitpunkt gerade läuft. Beides brauchst du für Prognosen und Planungen.",
- ex:["By 2028 we will have doubled our turnover.","This time next week I will be working in Dublin."],
- err:"Es gibt auch <b>will have been working</b>, das Future Perfect Progressive. Korrekt, aber in der Praxis fast nie nötig — merk dir die zwei oben.",
- fix:[
-  {s:"By the end of the year we will finish the project.", i:8, fix:"have finished",
-   why:"<b>By …</b> fragt, was bis dahin fertig ist → <b>will have finished</b>."},
-  {s:"By 2028 we will have double our turnover.", i:5, fix:"doubled",
-   why:"Nach <b>will have</b> kommt die dritte Form: <b>will have doubled</b>."},
-  {s:"This time next week I will work in Dublin.", i:6, fix:"be working",
-   why:"Zu diesem Zeitpunkt läuft es gerade → <b>will be working</b>."}],
- tr:[
-  {de:"Bis 2028 werden wir unseren Umsatz verdoppelt haben.", en:"By 2028 we will have doubled our turnover.",
-   tip:"<b>By</b> plus <b>will have</b> plus dritte Form. Standardsatz in jeder Prognose."},
-  {de:"Nächste Woche um diese Zeit sitze ich schon in Dublin.", en:"This time next week I will be working in Dublin.",
-   tip:"<b>will be</b> plus -ing für das, was dann gerade läuft."},
-  {de:"Bis Freitag werde ich den Bericht fertig haben.", en:"I will have finished the report by Friday.",
-   tip:"<b>by Friday</b> heißt: bis dahin fertig → Future Perfect."}],
- wr:{p:"Schreib eine Prognose: Wo stehst du oder deine Firma in drei Jahren? Was wird bis dahin erledigt sein, und was wird dann gerade laufen?",
-  short:"Zwei Sätze mit will have, einer mit will be doing.",
-  ph:["By 2029 I will have …","In three years we will have …","This time next year I will be …","By then the company will be …","I hope I will have finished …","We will still be working on …"],
-  ck:["will have plus dritte Form für alles Fertige?","will be plus -ing für alles Laufende?","by plus Zeitpunkt beim Future Perfect?"]}},
-
-/* ---------- Passiv & Conditionals ---------- */
-{t:"Passiv bilden",
- g:"to be plus dritte Verbform. Man nimmt es, wenn wichtiger ist, was passiert, als wer es tut. In Berichten und offiziellen Texten steht es überall.",
- ex:["The invoice was sent on Monday.","The new system is being tested at the moment."],
- err:"Der Verursacher kommt mit <b>by</b>: <b>The report was written by the trainee</b>. Meistens lässt man ihn ganz weg — genau dafür gibt es das Passiv.",
- fix:[
-  {s:"The contract was sign last Friday.", i:3, fix:"signed",
-   why:"Passiv braucht die dritte Form: <b>was signed</b>."},
-  {s:"The goods have delivered yesterday morning.", i:2, fix:"were", full:"The goods were delivered yesterday morning.",
-   why:"Die Waren liefern nicht selbst, sie werden geliefert: <b>were delivered</b>."},
-  {s:"Our website is currently update by an agency.", i:4, fix:"being updated",
-   why:"Läuft gerade → <b>is being updated</b>. Die dritte Form nicht vergessen."}],
- tr:[
-  {de:"Die Rechnung wurde am Montag verschickt.", en:"The invoice was sent on Monday.",
-   tip:"<b>was</b> plus dritte Form. Wer sie verschickt hat, bleibt offen."},
-  {de:"Das neue System wird gerade getestet.", en:"The new system is being tested at the moment.",
-   tip:"Passiv im Progressive: <b>is being</b> plus dritte Form."},
-  {de:"Die Firma wurde 1998 gegründet.", en:"The company was founded in 1998.",
-   tip:"Standardsatz für Firmenporträts. <b>founded</b>, nicht <b>found</b>."}],
- wr:{p:"Beschreib einen Ablauf in deiner Firma oder Schule von außen: Was wird gemacht, geprüft, verschickt, entschieden? Mindestens sechs Passivsätze.",
-  short:"Drei Passivsätze über einen Ablauf.",
-  ph:["The order is checked by …","The goods are delivered within … days.","The invoice is sent automatically.","The decision was made last week.","Our systems are being updated.","The report has been approved."],
-  ck:["Überall to be plus dritte Form?","Die richtige Zeit steckt im to be?","by nur da, wo der Verursacher wirklich zählt?"]}},
-
-{t:"Passiv in Prozessen",
- g:"Im Bericht baut man eine Kette: erst was passiert, dann in welcher Reihenfolge. First, then, after that und finally halten die Passivsätze zusammen.",
- ex:["First the order is received. Then it is checked by the warehouse.","After that, the goods are packed and shipped."],
- err:"Nicht jeden Satz gleich anfangen. Drei Sätze mit <b>The order is …</b> sind grammatisch richtig und trotzdem schlecht. Verbinde mit <b>then, after that, once</b>.",
- fix:[
-  {s:"After the order has checked, it is sent to the warehouse.", i:3, fix:"has been", full:"After the order has been checked, it is sent to the warehouse.",
-   why:"Passiv im Present Perfect: <b>has been checked</b>. Das <b>been</b> fehlt."},
-  {s:"Finally, the goods are pack and shipped to the customer.", i:4, fix:"packed",
-   why:"Beide Verben brauchen die dritte Form: <b>are packed and shipped</b>."},
-  {s:"The complaint was dealt by the service team.", i:4, fix:"with by",
-   why:"<b>deal with</b> behält im Passiv sein <b>with</b>: <b>was dealt with by …</b>"}],
- tr:[
-  {de:"Zuerst wird die Bestellung geprüft.", en:"First the order is checked.",
-   tip:"<b>First</b> ohne <b>at</b>. <b>At first</b> hieße: anfangs, aber später anders."},
-  {de:"Danach werden die Waren verpackt und verschickt.", en:"After that, the goods are packed and shipped.",
-   tip:"Beide Verben in der dritten Form."},
-  {de:"Sobald die Rechnung bezahlt wurde, wird die Ware freigegeben.", en:"Once the invoice has been paid, the goods are released.",
-   tip:"<b>has been paid</b> — Passiv im Present Perfect."}],
- wr:{p:"Beschreib einen kompletten Ablauf in sechs bis acht Schritten — eine Bestellung, eine Bewerbung, eine Reklamation. Alles im Passiv, verbunden mit first, then, after that, finally.",
-  short:"Vier Schritte eines Ablaufs im Passiv.",
-  ph:["First, the … is received.","Then it is checked by …","After that, …","Once … has been …, …","Finally, the … is sent to …","The whole process takes about … days."],
-  ck:["Jeder Schritt im Passiv mit dritter Form?","Schritte mit first, then, after that, finally verbunden?","Bei deal with und look after die Präposition mitgenommen?"]}},
-
-{t:"First Conditional",
- g:"If plus Present Simple, dann will plus Grundform. Für reale, wahrscheinliche Bedingungen in Gegenwart und Zukunft. Im if-Teil steht nie will.",
- ex:["If we lower our prices, we will attract more customers.","We will lose the order if we don't deliver on time."],
- err:"<b>If we will lower our prices …</b> ❌ — im if-Teil steht Present Simple, auch wenn es um die Zukunft geht.",
- fix:[
-  {s:"If we will reduce the price, sales will increase.", i:2, fix:"",
-   why:"Im <b>if</b>-Teil steht Present Simple: <b>If we reduce …</b>. Das <b>will</b> gehört nur in den Hauptsatz."},
-  {s:"If the goods arrive late, we would cancel the order.", i:6, fix:"will",
-   why:"Reale, wahrscheinliche Bedingung → First Conditional mit <b>will</b>. <b>would</b> gehört zum Second Conditional."},
-  {s:"We will lose the contract if we don't delivered on time.", i:8, fix:"deliver",
-   why:"Nach <b>don't</b> steht die Grundform, und der if-Teil bleibt im Present."}],
- tr:[
-  {de:"Wenn wir die Preise senken, gewinnen wir mehr Kunden.", en:"If we lower our prices, we will attract more customers.",
-   tip:"Der Klassiker aus deinen M3W-Karten. Im if-Teil Present, im Hauptsatz <b>will</b>."},
-  {de:"Wir verlieren den Auftrag, wenn wir nicht pünktlich liefern.", en:"We will lose the order if we don't deliver on time.",
-   tip:"Steht der if-Satz hinten, fällt das Komma weg."},
-  {de:"Wenn die Nachfrage steigt, steigen die Preise.", en:"If demand rises, prices go up.",
-   tip:"Allgemeingültig → Zero Conditional, beide Teile im Present Simple."}],
- wr:{p:"Schreib fünf Wenn-Dann-Sätze über deine Firma oder dein Lernen: Was passiert, wenn ihr etwas ändert? Alles real und wahrscheinlich.",
-  short:"Drei Wenn-Dann-Sätze über die nächsten Wochen.",
-  ph:["If we …, we will …","We will … if …","Unless we …, we will …","If that happens, I will probably …","As long as …, everything will be fine.","If I have time, I am going to …"],
-  ck:["Im if-Teil Present Simple, kein will?","Im Hauptsatz will plus Grundform?","Komma nur, wenn der if-Satz vorne steht?"]}},
-
-{t:"Second Conditional",
- g:"If plus Past Simple, dann would plus Grundform. Für gedachte, unwahrscheinliche oder unmögliche Situationen. Bei to be steht were für alle Personen.",
- ex:["If I were the CEO, I would invest in new markets.","If we had more staff, we could take on the project."],
- err:"<b>If I would be the CEO</b> ❌ — im if-Teil steht nie <b>would</b>. Richtig ist <b>If I were the CEO, I would …</b>",
- fix:[
-  {s:"If I would have more time, I would learn Spanish.", i:2, fix:"", full:"If I had more time, I would learn Spanish.",
-   why:"Im if-Teil steht Past Simple. <b>would have</b> wird zu <b>had</b>: <b>If I had more time …</b>"},
-  {s:"If I was you, I would accept the offer.", i:2, fix:"were",
-   why:"Feste Wendung: <b>If I were you</b>. Im Second Conditional steht <b>were</b> für alle Personen."},
-  {s:"If we had more staff, we will take on the project.", i:6, fix:"would",
-   why:"Der if-Teil steht im Past Simple, also ist die Lage gedacht → <b>would</b>, nicht <b>will</b>."}],
- tr:[
-  {de:"Wenn ich der Chef wäre, würde ich in neue Märkte investieren.", en:"If I were the CEO, I would invest in new markets.",
-   tip:"<b>were</b> auch bei <b>I</b>. Prüfungsklassiker aus deinen Karten."},
-  {de:"An Ihrer Stelle würde ich das Angebot annehmen.", en:"If I were you, I would accept the offer.",
-   tip:"„An Ihrer Stelle\" heißt auf Englisch <b>If I were you</b>."},
-  {de:"Wenn wir mehr Personal hätten, könnten wir den Auftrag annehmen.", en:"If we had more staff, we could take on the order.",
-   tip:"Statt <b>would</b> geht auch <b>could</b> oder <b>might</b>."}],
- wr:{p:"Was würdest du ändern, wenn du in deiner Firma oder Schule das Sagen hättest? Fünf Sätze im Second Conditional.",
-  short:"Drei Sätze nach dem Muster: Wenn ich … wäre, würde ich …",
-  ph:["If I were the manager, I would …","If we had more …, we could …","I would … if I had the chance.","It would be better if we …","If I were you, I would …","Things might improve if …"],
-  ck:["Im if-Teil Past Simple, kein would?","were statt was nach if?","Im Hauptsatz would, could oder might plus Grundform?"]}},
-
-{t:"Third und Mixed Conditional",
- g:"If plus Past Perfect, dann would have plus dritte Form. Für Vergangenes, das anders hätte laufen können. Beim Mixed Conditional liegt die Bedingung in der Vergangenheit, die Folge aber in der Gegenwart.",
- ex:["If we had ordered earlier, we would have got a discount.","If we had entered the market earlier, we would be the leader now."],
- err:"<b>If we would have ordered</b> ❌ — im if-Teil steht <b>had</b> plus dritte Form, niemals <b>would have</b>.",
- fix:[
-  {s:"If we would have ordered earlier, we would have saved money.", i:2, fix:"", full:"If we had ordered earlier, we would have saved money.",
-   why:"Im if-Teil steht Past Perfect: <b>If we had ordered …</b>. <b>would</b> gehört nur in den Hauptsatz."},
-  {s:"If the EU had lowered the tariffs, trade would grown.", i:9, fix:"have grown.",
-   why:"Der Third Conditional braucht <b>would have</b> plus dritte Form: <b>would have grown</b>."},
-  {s:"If she had taken the job, she would have lived in Dublin now.", i:8, fix:"be", full:"If she had taken the job, she would be living in Dublin now.",
-   why:"<b>now</b> zeigt: die Folge liegt in der Gegenwart → Mixed Conditional. Bedingung <b>had taken</b>, Folge <b>would be living</b>."}],
- tr:[
-  {de:"Wenn wir früher bestellt hätten, hätten wir Rabatt bekommen.", en:"If we had ordered earlier, we would have got a discount.",
-   tip:"Beide Teile in der Vergangenheit → Third Conditional."},
-  {de:"Wenn die EU die Zölle gesenkt hätte, wäre der Handel gewachsen.", en:"If the EU had lowered the tariffs, trade would have grown.",
-   tip:"Direkt aus deinen M3W-Karten."},
-  {de:"Wenn wir früher in den Markt eingestiegen wären, wären wir heute Marktführer.", en:"If we had entered the market earlier, we would be the market leader now.",
-   tip:"Mixed: Bedingung vergangen, Folge heute → <b>would be</b>, nicht <b>would have been</b>."}],
- wr:{p:"Denk an eine Entscheidung, die du oder deine Firma anders hätte treffen können. Was wäre passiert? Drei Sätze im Third Conditional, einer im Mixed.",
-  short:"Drei Sätze nach dem Muster: Wenn ich … gemacht hätte, wäre …",
-  ph:["If I had …, I would have …","We would have … if we had …","If that hadn't happened, we would be … now.","Looking back, I should have …","It would have been better to …","If only I had …"],
-  ck:["Im if-Teil had plus dritte Form?","Im Hauptsatz would have plus dritte Form?","Bei Folgen in der Gegenwart nur would plus Grundform?"]}},
-
-{t:"unless, provided that, in case",
- g:"unless heißt wenn nicht und steht nie zusammen mit einer Verneinung. provided that und as long as heißen vorausgesetzt, in case heißt für den Fall dass.",
- ex:["We will lose the order unless we deliver on time.","You can have a discount provided that you order 500 units."],
- err:"<b>unless we don't deliver</b> ❌ — <b>unless</b> ist die Verneinung schon. Richtig ist <b>unless we deliver</b>.",
- fix:[
-  {s:"We will cancel the contract unless they don't improve quality.", i:7, fix:"",
-   why:"<b>unless</b> enthält das „nicht\" bereits. Ein zusätzliches <b>don't</b> dreht die Bedeutung um."},
-  {s:"We can offer a discount provided that you will order 500 units.", i:8, fix:"",
-   why:"Wie nach <b>if</b> steht auch nach <b>provided that</b> Present Simple, kein <b>will</b>."},
-  {s:"Take an umbrella in case it will rain.", i:6, fix:"", full:"Take an umbrella in case it rains.",
-   why:"Nach <b>in case</b> steht Present Simple: <b>in case it rains</b>."}],
- tr:[
-  {de:"Wir verlieren den Auftrag, wenn wir nicht pünktlich liefern.", en:"We will lose the order unless we deliver on time.",
-   tip:"<b>unless</b> = if not. Keine zweite Verneinung."},
-  {de:"Sie bekommen Rabatt, vorausgesetzt Sie bestellen 500 Stück.", en:"You will get a discount provided that you order 500 units.",
-   tip:"<b>provided that</b> und <b>as long as</b> sind austauschbar."},
-  {de:"Nimm die Unterlagen mit, für den Fall dass sie danach fragen.", en:"Take the documents in case they ask for them.",
-   tip:"<b>in case</b> heißt vorsorglich, nicht einfach „falls\"."}],
- wr:{p:"Schreib die Bedingungen eines Angebots oder einer Abmachung auf: was passiert, wenn etwas nicht eintritt, und was vorausgesetzt wird.",
-  short:"Je ein Satz mit unless, provided that und in case.",
-  ph:["Unless we …, we will …","We can … provided that you …","As long as …, we will …","Take … in case …","This offer is valid provided that …","Otherwise we will have to …"],
-  ck:["Nach unless keine zweite Verneinung?","Nach provided that und in case Present Simple?","unless wirklich als „wenn nicht\" gemeint?"]}},
-
-/* ---------- Satzbau ---------- */
-{t:"Relativsätze: who, which, whose",
- g:"who für Personen, which für Sachen, that für beides. whose zeigt Besitz. Ohne Komma bestimmt der Relativsatz, welches Ding oder welche Person gemeint ist.",
- ex:["The supplier who called yesterday wants an answer.","The product which sold best was discontinued."],
- err:"Das Objekt nicht doppelt setzen: <b>The report which I sent it yesterday</b> ❌ → <b>The report which I sent yesterday</b> ✅.",
- fix:[
-  {s:"The colleague which called you is from Vienna.", i:2, fix:"who",
-   why:"<b>which</b> ist für Sachen. Bei Personen steht <b>who</b> oder <b>that</b>."},
-  {s:"That's the manager who's team won the award.", i:3, fix:"whose",
-   why:"<b>whose</b> zeigt Besitz. <b>who's</b> ist nur die Kurzform von <b>who is</b>."},
-  {s:"The invoice which I sent it last week is still open.", i:5, fix:"",
-   why:"<b>which</b> ist bereits das Objekt des Nebensatzes. Ein zweites <b>it</b> ist eines zu viel."}],
- tr:[
-  {de:"Der Lieferant, der gestern angerufen hat, will eine Antwort.", en:"The supplier who called yesterday wants an answer.",
-   tip:"Person → <b>who</b>. Ohne Komma, weil der Nebensatz bestimmt, welcher Lieferant gemeint ist."},
-  {de:"Das Produkt, das sich am besten verkauft hat, wurde eingestellt.", en:"The product which sold best was discontinued.",
-   tip:"Sache → <b>which</b> oder <b>that</b>."},
-  {de:"Die Firma, deren Aktien am stärksten gestiegen sind, ist deutsch.", en:"The company whose shares rose the most is German.",
-   tip:"Besitz → <b>whose</b>, auch bei Firmen und Sachen."}],
- wr:{p:"Beschreib drei Personen und drei Dinge aus deinem Arbeitsumfeld, jedes Mal mit einem Relativsatz, der sie genauer bestimmt.",
-  short:"Drei Sätze mit who, which und whose.",
-  ph:["The person who … is …","The tool which we use for … is …","The colleague whose … is …","There is one thing that always …","The department that deals with … is …","The company I work for is …"],
-  ck:["who bei Personen, which bei Sachen?","whose für Besitz, nicht who's?","Kein doppeltes Objekt im Relativsatz?"]}},
-
-{t:"Relativsätze mit Kommas",
- g:"Liefert der Relativsatz nur eine Zusatzinfo, steht er zwischen Kommas. Dann ist that verboten, es muss who oder which sein.",
- ex:["Aldi, which is a German discounter, expanded to the US.","Our CEO, who joined in 2019, is retiring."],
- err:"<b>Aldi, that is a German discounter, …</b> ❌ — nach einem Komma nie <b>that</b>. Weglassen darf man das Pronomen hier auch nicht.",
- fix:[
-  {s:"Our head office, that is in Hamburg, employs 300 people.", i:3, fix:"which",
-   why:"Zusatzinfo zwischen Kommas → nie <b>that</b>. Bei Sachen steht <b>which</b>."},
-  {s:"Mr Brenner who joined us in 2019 is leaving the company.", i:1, fix:"Brenner,", full:"Mr Brenner, who joined us in 2019, is leaving the company.",
-   why:"Bei einem Namen ist der Relativsatz reine Zusatzinfo. Er braucht Kommas auf <b>beiden</b> Seiten."},
-  {s:"She speaks Russian, what is very useful for us.", i:3, fix:"which",
-   why:"Bezieht sich das „was\" auf den ganzen Satz davor, steht <b>which</b>. <b>what</b> heißt nur: was für ein Ding."}],
- tr:[
-  {de:"Aldi, das ein deutscher Discounter ist, expandierte in die USA.", en:"Aldi, which is a German discounter, expanded to the US.",
-   tip:"Kommas plus <b>which</b>. Niemals <b>that</b> nach dem Komma."},
-  {de:"Unser Chef, der 2019 angefangen hat, geht in Rente.", en:"Our boss, who joined in 2019, is retiring.",
-   tip:"Zusatzinfo über eine eindeutig bestimmte Person → Kommas und <b>who</b>."},
-  {de:"Sie kündigte fristlos, was uns alle überrascht hat.", en:"She resigned without notice, which surprised us all.",
-   tip:"Bezieht sich <b>which</b> auf den ganzen Satz, heißt es „was\" — nicht <b>what</b>."}],
- wr:{p:"Schreib einen kurzen Absatz über deine Firma, deine Schule oder deine Stadt. Bau drei Zusatzinfos zwischen Kommas ein, mit who und which.",
-  short:"Drei Sätze mit einer Zusatzinfo zwischen Kommas.",
-  ph:["…, which is based in …, …","Our manager, who has been here for … years, …","The company, which was founded in …, …","…, which was a surprise for everyone.","…, who I have known for years, …","…, which is why we decided to …"],
-  ck:["Kommas auf beiden Seiten der Zusatzinfo?","Nach dem Komma who oder which, nie that?","Für „was\" am Satzende which, nicht what?"]}},
-
-{t:"Adjektiv oder Adverb",
- g:"Ein Adjektiv beschreibt ein Nomen, ein Adverb beschreibt ein Verb. Deutsch nimmt für beides dasselbe Wort, Englisch hängt beim Adverb meist -ly an: a careful check, aber check carefully.",
- ex:["Sales rose sharply in March.","There was a sharp rise in sales in March.","Her English is fluent — she speaks it fluently."],
- err:"„Er arbeitet gut\" ist nicht <b>He works good</b>, sondern <b>He works well</b>. Aber nach <b>look, seem, sound, feel, become</b> steht das Adjektiv: <b>The figures look good.</b>",
- fix:[
-  {s:"Our profits increased significant last year.", i:3, fix:"significantly",
-   why:"<b>increased</b> ist ein Verb, also braucht es das Adverb: <b>increased significantly</b>. <b>significant</b> passt nur vor ein Nomen: <b>a significant increase</b>."},
-  {s:"The new manager handled the crisis very good.", i:7, fix:"well.",
-   why:"Das Adverb zu <b>good</b> ist <b>well</b>. <b>good</b> beschreibt nur Nomen: <b>a good manager</b>."},
-  {s:"The results of the survey look badly.", i:6, fix:"bad.",
-   why:"Nach <b>look, seem, sound, feel</b> beschreibt das Wort das Subjekt, nicht die Handlung. Deshalb Adjektiv: <b>look bad</b>."}],
- tr:[
-  {de:"Der Umsatz ist im zweiten Quartal leicht gesunken.", en:"Sales fell slightly in the second quarter.",
-   tip:"Verb <b>fell</b> → Adverb <b>slightly</b>. Mit Nomen wäre es <b>a slight fall in sales</b>."},
-  {de:"Sie hat die Präsentation sehr gut vorbereitet.", en:"She prepared the presentation very well.",
-   tip:"<b>well</b> ist das Adverb zu <b>good</b>. <b>very good</b> nur vor einem Nomen: <b>a very good presentation</b>."},
-  {de:"Das Angebot klingt interessant, aber der Preis ist extrem hoch.", en:"The offer sounds interesting, but the price is extremely high.",
-   tip:"Nach <b>sounds</b> das Adjektiv <b>interesting</b>. <b>extremely</b> steigert das Adjektiv <b>high</b> — dafür braucht es das Adverb."}],
- wr:{p:"Beschreib, wie sich etwas im letzten Jahr entwickelt hat — Umsatz, Kosten, Preise oder deine eigenen Noten. Nenn jede Entwicklung einmal als Verb mit Adverb und einmal als Nomen mit Adjektiv.",
-  short:"Drei Sätze: eine Entwicklung als Verb mit Adverb, eine als Nomen mit Adjektiv.",
-  ph:["… rose sharply in …","There was a sharp rise in …","… fell slightly after …","There was a slight fall in …","… remained stable until …","The figures look …, but …"],
-  ck:["Steht nach jedem Verb das Adverb (-ly)?","Steht vor jedem Nomen das Adjektiv?","Nach look / seem / sound / feel das Adjektiv?"]}},
-
-{t:"Komparativ und Superlativ",
- g:"Kurze Wörter bekommen -er und -est, lange nehmen more und most. Nach dem Komparativ steht than, nicht as.",
- ex:["This supplier is cheaper than the last one.","It was the most expensive option on the list."],
- err:"<b>more cheaper</b> ❌ — entweder <b>-er</b> oder <b>more</b>, nie beides. Und „billiger als\" heißt <b>cheaper than</b>, nicht <b>cheaper as</b>.",
- fix:[
-  {s:"This offer is more cheaper than the other one.", i:3, fix:"",
-   why:"Entweder <b>-er</b> oder <b>more</b>. Doppelt geht nicht: <b>cheaper than</b>."},
-  {s:"Our new warehouse is bigger as the old one.", i:5, fix:"than",
-   why:"Nach dem Komparativ steht immer <b>than</b>. <b>as … as</b> gibt es nur bei Gleichheit."},
-  {s:"That was the most cheap solution we found.", i:3, fix:"cheapest", full:"That was the cheapest solution we found.",
-   why:"Einsilbige Wörter nehmen <b>-est</b>: <b>the cheapest</b>. <b>most</b> nur bei langen Wörtern."}],
- tr:[
-  {de:"Dieser Lieferant ist billiger als der letzte.", en:"This supplier is cheaper than the last one.",
-   tip:"<b>cheaper than</b>, nie <b>as</b>."},
-  {de:"Es war die teuerste Option auf der Liste.", en:"It was the most expensive option on the list.",
-   tip:"<b>expensive</b> ist lang → <b>most expensive</b>."},
-  {de:"Der Umsatz ist genauso hoch wie letztes Jahr.", en:"Turnover is as high as last year.",
-   tip:"Gleichheit → <b>as … as</b>. Und Umsatz heißt <b>turnover</b>."}],
- wr:{p:"Vergleich zwei Firmen, zwei Produkte oder zwei Städte. Mindestens drei Komparative, ein Superlativ und ein as … as.",
-  short:"Zwei Vergleiche und ein Superlativ.",
-  ph:["… is cheaper than …","… is much more expensive than …","The biggest advantage is …","It is not as good as …","The most important difference is …","… is by far the best option."],
-  ck:["Entweder -er oder more, nie beides?","Nach dem Komparativ than, nicht as?","Kurze Wörter mit -est, lange mit most?"]}},
-
-{t:"Verbindungswörter",
- g:"however, therefore, although und whereas machen aus einzelnen Sätzen einen Text. Sie sind genau das, was einen B2-Text von einer Aufzählung unterscheidet.",
- ex:["The price is high. However, the quality is excellent.","Although the price is high, the quality is excellent."],
- err:"<b>although</b> und <b>but</b> nicht mischen: <b>Although it is expensive, but we bought it</b> ❌. Eines von beiden reicht.",
- fix:[
-  {s:"Although the price was high, but we accepted the offer.", i:5, fix:"",
-   why:"<b>Although</b> stellt den Gegensatz schon her. Ein zusätzliches <b>but</b> ist doppelt."},
-  {s:"The costs increased, therefore we raised our prices.", i:3, fix:"so", full:"The costs increased, so we raised our prices.",
-   why:"Nach einem Komma verbindet <b>so</b>. <b>Therefore</b> braucht einen neuen Satz: <b>… increased. Therefore, we raised …</b>"},
-  {s:"Despite of the delay, the customer was satisfied.", i:1, fix:"",
-   why:"<b>despite</b> steht ohne <b>of</b>. Nur <b>in spite of</b> hat eines."}],
- tr:[
-  {de:"Der Preis ist hoch. Die Qualität ist allerdings ausgezeichnet.", en:"The price is high. However, the quality is excellent.",
-   tip:"<b>However</b> am Satzanfang, mit Komma dahinter."},
-  {de:"Obwohl der Preis hoch ist, haben wir bestellt.", en:"Although the price is high, we placed an order.",
-   tip:"<b>Although</b> plus vollständiger Satz — und kein <b>but</b> hinterher."},
-  {de:"Unser Umsatz stieg, während der Gewinn zurückging.", en:"Our turnover rose, whereas profits fell.",
-   tip:"<b>whereas</b> stellt zwei Dinge gegenüber. Ideal für Grafik-Beschreibungen."}],
- wr:{p:"Schreib fünf Sätze zu einem Thema, das du kennst, aber verbinde sie: mindestens ein however, ein although, ein therefore und ein whereas.",
-  short:"Drei verbundene Sätze mit however, although und therefore.",
-  ph:["However, …","Although …, …","Therefore, we decided to …","…, whereas …","On the one hand …, on the other hand …","In addition, …"],
-  ck:["Kein although und but im selben Satz?","However am Satzanfang mit Komma?","despite ohne of, in spite of mit?"]}},
-
-/* ---------- Kursthemen ---------- */
-{t:"Grafiken beschreiben",
- g:"Zuerst sagen, was die Grafik zeigt, dann die Entwicklung, dann die auffälligste Stelle. Dafür gibt es einen festen Wortschatz.",
- ex:["Sales rose sharply in the first quarter.","There was a slight fall in profits between June and August."],
- err:"Bewegung braucht ein Adverb: <b>rose sharply</b>, nicht <b>rose sharp</b>. Beim Nomen dreht es sich um: <b>a sharp rise</b>.",
- fix:[
-  {s:"Turnover increased sharp between January and March.", i:2, fix:"sharply",
-   why:"Nach einem Verb steht das Adverb: <b>increased sharply</b>."},
-  {s:"There was a slightly fall in profits in the summer.", i:3, fix:"slight",
-   why:"Vor einem Nomen steht das Adjektiv: <b>a slight fall</b>."},
-  {s:"Sales levelled off at 90% since October.", i:5, fix:"in",
-   why:"<b>since</b> würde Present Perfect verlangen. Bei einem abgeschlossenen Zeitpunkt steht <b>in October</b>."}],
- tr:[
-  {de:"Der Umsatz stieg im ersten Quartal stark an.", en:"Turnover rose sharply in the first quarter.",
-   tip:"<b>rise – rose – risen</b>, und das Adverb <b>sharply</b>."},
-  {de:"Es gab einen leichten Rückgang bei den Gewinnen.", en:"There was a slight fall in profits.",
-   tip:"Nomen-Variante mit Adjektiv: <b>a slight fall</b>."},
-  {de:"Die Zahlen pendelten sich bei 90 Prozent ein.", en:"The figures levelled off at 90%.",
-   tip:"Direkt aus deinen M3W-Karten: <b>to level off at</b>."}],
- wr:{p:"Beschreib eine Entwicklung in Zahlen, die du kennst — Umsatz, Mieten, Spritpreise, Zuschauerzahlen. Vier bis sechs Sätze mit Verben und Nomen der Bewegung.",
-  short:"Drei Sätze über eine Entwicklung in Zahlen.",
-  ph:["The chart shows …","Sales rose sharply from … to …","There was a slight fall in …","Figures levelled off at …","The most striking feature is …","Overall, the trend was upwards."],
-  ck:["Nach Verben Adverbien (sharply, slightly)?","Vor Nomen Adjektive (a sharp rise)?","Zeitangaben mit in, from … to, between … and?"]}},
-
-{t:"Zahlen und Prozente",
- g:"Zahlen im Text brauchen die richtigen Präpositionen: an increase of 5%, an increase in sales, a rise to 90%. Und twice as much statt double so much.",
- ex:["Sales increased by 12% to 4.5 million.","Profits were twice as high as last year."],
- err:"<b>increase of</b> nennt die Größe, <b>increase in</b> nennt den Bereich: <b>an increase of 5% in sales</b>.",
- fix:[
-  {s:"Sales increased with 12% last year.", i:2, fix:"by",
-   why:"Um wie viel etwas steigt → <b>by</b>: <b>increased by 12%</b>."},
-  {s:"There was an increase of sales in the second quarter.", i:4, fix:"in",
-   why:"Der Bereich steht mit <b>in</b>: <b>an increase in sales</b>. <b>of</b> nennt die Zahl."},
-  {s:"Profits were double so high as last year.", i:2, fix:"twice", full:"Profits were twice as high as last year.",
-   why:"<b>twice as high as</b>. <b>double so high</b> ist wörtlich aus dem Deutschen übersetzt."}],
- tr:[
-  {de:"Der Umsatz stieg um zwölf Prozent auf 4,5 Millionen.", en:"Sales increased by 12% to 4.5 million.",
-   tip:"<b>by</b> für die Veränderung, <b>to</b> für den Endwert. Und Dezimalpunkt statt Komma."},
-  {de:"Es gab einen Anstieg von fünf Prozent bei den Kosten.", en:"There was an increase of 5% in costs.",
-   tip:"<b>of</b> für die Zahl, <b>in</b> für den Bereich."},
-  {de:"Die Gewinne waren doppelt so hoch wie letztes Jahr.", en:"Profits were twice as high as last year.",
-   tip:"<b>twice as … as</b>."}],
- wr:{p:"Vergleich zwei Jahre, zwei Quartale oder zwei Produkte in Zahlen. Benutz by, to, of und in richtig, plus einmal twice as … as.",
-  short:"Drei Sätze mit Zahlen: um wie viel, auf wie viel, im Vergleich.",
-  ph:["… increased by … % to …","There was a rise of … in …","… was twice as high as …","Compared with last year, …","… accounted for about … % of …","The figure fell from … to …"],
-  ck:["by für die Veränderung, to für den Endwert?","of für die Zahl, in für den Bereich?","twice as … as statt double so?"]}},
-
-{t:"Meetings: zustimmen und widersprechen",
- g:"Im Meeting zählen feste Wendungen mehr als perfekte Grammatik. Zustimmen, widersprechen und vorschlagen laufen über immer gleiche Formeln.",
- ex:["I totally agree.","I see your point, but I think we should wait."],
- err:"Höflich widersprechen heißt: erst einleiten. <b>I see your point, but …</b> Ein blankes <b>No, that's wrong</b> geht im Meeting nicht.",
- fix:[
-  {s:"I am agree with your proposal.", i:1, fix:"", full:"I agree with your proposal.",
-   why:"<b>agree</b> ist ein Vollverb: <b>I agree</b>. <b>I am agree</b> gibt es nicht."},
-  {s:"What about to postpone the decision until next week?", i:2, fix:"", full:"What about postponing the decision until next week?",
-   why:"Nach <b>What about</b> und <b>How about</b> steht die -ing-Form."},
-  {s:"Let us to discuss this point first.", i:2, fix:"",
-   why:"Nach <b>let</b> steht die Grundform ohne <b>to</b>: <b>Let us discuss …</b>"}],
- tr:[
-  {de:"Ich stimme vollkommen zu.", en:"I totally agree.",
-   tip:"Aus deinen Karten. <b>I agree</b>, nie <b>I am agree</b>."},
-  {de:"Wie wäre es, wenn wir die Entscheidung verschieben?", en:"What about postponing the decision?",
-   tip:"<b>What about</b> plus -ing."},
-  {de:"Ich verstehe Ihren Punkt, aber ich sehe das anders.", en:"I see your point, but I have a different view.",
-   tip:"Die höfliche Standardeinleitung fürs Widersprechen."}],
- wr:{p:"Schreib deinen Beitrag zu einer Diskussion: Nimm ein Thema, stimm einem Argument zu, widersprich einem anderen und mach einen Vorschlag.",
-  short:"Ein Zustimmen, ein Widersprechen, ein Vorschlag.",
-  ph:["I totally agree with …","That's a good point, but …","I see your point, however …","What about … ing?","I suggest that we …","Let's discuss this again next week."],
-  ck:["I agree, nicht I am agree?","Nach What about und How about die -ing-Form?","Widerspruch höflich eingeleitet?"]}},
-
-{t:"Meinung schreiben",
- g:"Ein Meinungstext hat vier Teile: Einleitung, Argumente dafür, Argumente dagegen, Schluss mit klarer Position. Die Struktur bringt genauso viele Punkte wie die Grammatik.",
- ex:["In my opinion, working from home should be a right, not a privilege.","On the other hand, some tasks are simply easier face to face."],
- err:"Nicht nur mit <b>I think</b> arbeiten. Für B2 braucht es Varianten: <b>In my view, It seems to me that, I would argue that</b>.",
- fix:[
-  {s:"In my opinion I think that prices will rise.", i:4, fix:"", full:"In my opinion, prices will rise.",
-   why:"<b>In my opinion</b> und <b>I think</b> sagen dasselbe. Eines reicht — und danach ein Komma."},
-  {s:"On the one hand it is cheaper, on the other side it is slower.", i:10, fix:"hand",
-   why:"Die feste Wendung ist <b>on the other hand</b>. <b>on the other side</b> heißt: auf der anderen Straßenseite."},
-  {s:"In conclusion, the advantages outweigh clearly the disadvantages.", i:5, fix:"", mv:true, full:"In conclusion, the advantages clearly outweigh the disadvantages.",
-   why:"Bewertende Adverbien stehen vor dem Vollverb: <b>clearly outweigh</b>, nicht dahinter."}],
- tr:[
-  {de:"Meiner Meinung nach sollten Firmen mehr Homeoffice erlauben.", en:"In my opinion, companies should allow more home office.",
-   tip:"Komma nach <b>In my opinion</b>, und kein zusätzliches <b>I think</b>."},
-  {de:"Einerseits spart es Zeit, andererseits fehlt der Kontakt.", en:"On the one hand it saves time, on the other hand contact is missing.",
-   tip:"<b>on the other hand</b>, nicht <b>side</b>."},
-  {de:"Zusammenfassend überwiegen für mich die Vorteile.", en:"To sum up, in my view the advantages outweigh the disadvantages.",
-   tip:"<b>To sum up</b> als Schlussformel, <b>outweigh</b> als überwiegen."}],
- wr:{p:"Schreib einen kompletten Meinungstext in vier Absätzen: Einleitung, zwei Argumente dafür, zwei dagegen, Schluss mit klarer Position. Thema frei.",
-  short:"Ein Argument dafür, eins dagegen, ein Fazit.",
-  ph:["In my opinion, …","First of all, …","Another important point is that …","On the other hand, some people argue that …","However, I would say that …","To sum up, …"],
-  ck:["Vier klare Abschnitte?","Argumente mit however, although, on the other hand verbunden?","Am Ende eine eindeutige Position?"]}},
-
-{t:"Präsentieren",
- g:"Eine Präsentation hat Signalsätze: Begrüßung, Überblick, Übergänge, Schluss. Sie geben dem Zuhörer Halt und dir Zeit zum Nachdenken.",
- ex:["Today I would like to talk about our new supplier strategy.","That brings me to my second point."],
- err:"Die Übergänge sind das Wichtigste. <b>Let's move on to …</b> und <b>That brings me to …</b> halten den ganzen Vortrag zusammen.",
- fix:[
-  {s:"Today I would like to talk about of our new strategy.", i:7, fix:"",
-   why:"<b>talk about something</b> — ohne zusätzliches <b>of</b>."},
-  {s:"Let me to give you a short overview.", i:2, fix:"",
-   why:"Nach <b>let</b> steht die Grundform ohne <b>to</b>: <b>Let me give you …</b>"},
-  {s:"Thank you for your attention. Are there some questions?", i:7, fix:"any",
-   why:"In Fragen und Verneinungen steht <b>any</b>: <b>Are there any questions?</b>"}],
- tr:[
-  {de:"Heute möchte ich über unsere neue Strategie sprechen.", en:"Today I would like to talk about our new strategy.",
-   tip:"<b>talk about</b>, ohne <b>of</b>."},
-  {de:"Damit komme ich zu meinem zweiten Punkt.", en:"That brings me to my second point.",
-   tip:"Der wichtigste Übergangssatz überhaupt."},
-  {de:"Vielen Dank für Ihre Aufmerksamkeit. Gibt es Fragen?", en:"Thank you for your attention. Are there any questions?",
-   tip:"<b>any</b> in der Frage."}],
- wr:{p:"Schreib den kompletten Text einer Zwei-Minuten-Präsentation über ein Thema, das du kennst: Begrüßung, Überblick, drei Punkte mit Übergängen, Schluss.",
-  short:"Begrüßung, ein Punkt, Schlusssatz.",
-  ph:["Good morning everyone. Today I would like to talk about …","I have divided my talk into three parts.","First of all, let's look at …","That brings me to my second point.","To sum up, …","Thank you for your attention. Are there any questions?"],
-  ck:["Begrüßung und Überblick am Anfang?","Übergänge zwischen den Punkten?","Schlussformel und Frage nach Fragen?"]}}
-];
 
 /* ============================================================
    WORTSCHATZ — Klausurteil „Definitions" und Wortbildung
@@ -1290,121 +744,397 @@ const VOCAB = [
  k:"letzter Punkt der Tagesordnung · für alles, was nicht auf der Liste steht"}
 ];
 
-/* Wortbildung: s Satz mit Lücke (___), b Ausgangswort, a gültige Antworten, why Erklärung */
-const WORDFORM = [
-{s:"Good managers show ___ for the needs of their staff.", b:"considerate", a:["consideration"],
- why:"Nach <b>show</b> fehlt ein Nomen: <b>consideration</b>. Das Adjektiv <b>considerate</b> stünde nach <b>be</b>."},
-{s:"It was very ___ of him to criticise her in front of the whole team.", b:"considerate", a:["inconsiderate"],
- why:"Nach <b>was very</b> steht ein Adjektiv. Der Satz meint das Gegenteil, also Vorsilbe <b>in-</b>."},
-{s:"The two companies are in direct ___ with each other.", b:"compete", a:["competition"],
- why:"Nach dem Adjektiv <b>direct</b> fehlt ein Nomen: <b>competition</b>."},
-{s:"Our prices are very ___, so we win many new customers.", b:"compete", a:["competitive"],
- why:"Nach <b>are very</b> steht ein Adjektiv: <b>competitive</b>."},
-{s:"Our main ___ has just opened a branch in Berlin.", b:"compete", a:["competitor"],
- why:"Gesucht ist die Firma, die etwas tut — Endung <b>-or</b> für den, der handelt."},
-{s:"She has the ___ to lead a large team.", b:"competent", a:["competence","competency"],
- why:"Nach <b>the</b> fehlt ein Nomen: <b>competence</b>."},
-{s:"The new assistant was so ___ that he lost three important files.", b:"competent", a:["incompetent"],
- why:"Adjektiv nach <b>was so</b>. Der Sinn ist negativ, also <b>in-</b>."},
-{s:"The final ___ will be taken by the board.", b:"decide", a:["decision"],
- why:"Nach <b>the final</b> fehlt ein Nomen: <b>decision</b>."},
-{s:"A good leader is ___ and does not change her mind every day.", b:"decide", a:["decisive"],
- why:"Nach <b>is</b> steht ein Adjektiv: <b>decisive</b> (entschlussfreudig)."},
-{s:"He is so ___ that he needs a week to choose a supplier.", b:"decide", a:["indecisive"],
- why:"Adjektiv nach <b>is so</b>. Er kann sich nicht entscheiden, also <b>in-</b>."},
-{s:"The project was a great ___.", b:"succeed", a:["success"],
- why:"Nach <b>a great</b> fehlt ein Nomen: <b>success</b>."},
-{s:"The launch was very ___; sales doubled in a month.", b:"succeed", a:["successful"],
- why:"Nach <b>was very</b> steht ein Adjektiv: <b>successful</b> mit einem l am Ende."},
-{s:"The team ___ completed the project before the deadline.", b:"succeed", a:["successfully"],
- why:"Das Wort beschreibt das Verb <b>completed</b>, also Adverb: <b>successfully</b>."},
-{s:"The plan failed: the company was ___ in raising the money.", b:"succeed", a:["unsuccessful"],
- why:"Adjektiv nach <b>was</b>. Der Plan ist gescheitert, also <b>un-</b>."},
-{s:"The ___ has introduced a new subsidy for start-ups.", b:"govern", a:["government"],
- why:"Nach <b>the</b> fehlt ein Nomen: <b>government</b> — mit n vor dem m."},
-{s:"Please read the contract ___ before you sign it.", b:"care", a:["carefully"],
- why:"Das Wort beschreibt das Verb <b>read</b>, also Adverb: <b>carefully</b>."},
-{s:"The mistake happened because somebody was ___ with the figures.", b:"care", a:["careless"],
- why:"Adjektiv nach <b>was</b>. Ohne Sorgfalt: Endung <b>-less</b>."},
-{s:"The customer made a ___ about the late delivery.", b:"complain", a:["complaint"],
- why:"Nach <b>a</b> fehlt ein Nomen: <b>complaint</b> mit t. <b>complain</b> ist nur das Verb."},
-{s:"Passengers who lose their luggage receive ___ from the airline.", b:"compensate", a:["compensation"],
- why:"Nach <b>receive</b> fehlt ein Nomen: <b>compensation</b>."},
-{s:"The product did not meet our ___.", b:"expect", a:["expectations","expectation"],
- why:"Nach <b>our</b> fehlt ein Nomen: <b>expectations</b>, meist in der Mehrzahl."},
-{s:"A university degree is a ___ for this job.", b:"require", a:["requirement"],
- why:"Nach <b>a</b> fehlt ein Nomen: <b>requirement</b>."},
-{s:"The shop sent me a ___ for the broken phone.", b:"replace", a:["replacement"],
- why:"Nach <b>a</b> fehlt ein Nomen: <b>replacement</b>."},
-{s:"The ___ of the machines costs 2,000 euros a year.", b:"maintain", a:["maintenance"],
- why:"Nach <b>the</b> fehlt ein Nomen: <b>maintenance</b> — die Schreibung ändert sich (ai → e)."},
-{s:"The start-up is looking for an ___ who can provide 300,000 euros.", b:"invest", a:["investor"],
- why:"<b>who</b> zeigt: gesucht ist eine Person. Endung <b>-or</b>."},
-{s:"Buying shares is a risky ___.", b:"invest", a:["investment"],
- why:"Nach <b>a risky</b> fehlt ein Nomen für die Sache: <b>investment</b>."},
-{s:"The ___ of cash from this ATM is free of charge.", b:"withdraw", a:["withdrawal"],
- why:"Nach <b>the</b> fehlt ein Nomen: <b>withdrawal</b>."},
-{s:"The ___ of the loan will take ten years.", b:"repay", a:["repayment"],
- why:"Nach <b>the</b> fehlt ein Nomen: <b>repayment</b>."},
-{s:"Small companies are especially ___ to cash-flow problems.", b:"vulnerability", a:["vulnerable"],
- why:"Nach <b>are especially</b> steht ein Adjektiv: <b>vulnerable to</b>."},
-{s:"After losing its biggest customer, the firm went ___.", b:"bankruptcy", a:["bankrupt"],
- why:"Fester Ausdruck <b>to go bankrupt</b> — nach <b>go</b> steht hier das Adjektiv."},
-{s:"The firm could not pay its debts and faced ___.", b:"bankrupt", a:["bankruptcy"],
- why:"Nach <b>faced</b> fehlt ein Nomen: <b>bankruptcy</b>."},
-{s:"There were seven votes in favour, two against and one ___.", b:"abstain", a:["abstention"],
- why:"Nach <b>one</b> fehlt ein Nomen: <b>abstention</b> — ai wird zu e."},
-{s:"The proposal met with everyone's ___.", b:"approve", a:["approval"],
- why:"Nach <b>everyone's</b> fehlt ein Nomen: <b>approval</b>."},
-{s:"Mr Lee sends his ___; he cannot attend the meeting.", b:"apologize", a:["apologies","apology"],
- why:"Nach <b>his</b> fehlt ein Nomen. Fester Ausdruck im Meeting: <b>to send your apologies</b>."},
-{s:"All ___ received the agenda in advance.", b:"participate", a:["participants"],
- why:"Gesucht sind die Personen, in der Mehrzahl: <b>participants</b>."},
-{s:"The chairperson stopped the long ___ and returned to the agenda.", b:"digress", a:["digression"],
- why:"Nach <b>the long</b> fehlt ein Nomen: <b>digression</b>."},
-{s:"Customer ___ is more important than winning new customers.", b:"loyal", a:["loyalty"],
- why:"Das Wort ist das Subjekt des Satzes, also Nomen: <b>loyalty</b>."},
-{s:"The new software has improved the ___ of our customer service.", b:"efficient", a:["efficiency"],
- why:"Nach <b>the</b> fehlt ein Nomen: <b>efficiency</b>."},
-{s:"Working from home gives employees more ___.", b:"flexible", a:["flexibility"],
- why:"Nach <b>more</b> fehlt hier ein Nomen, weil <b>gives</b> ein Objekt braucht: <b>flexibility</b>."},
-{s:"Paying by card is very ___ for customers.", b:"convenience", a:["convenient"],
- why:"Nach <b>is very</b> steht ein Adjektiv: <b>convenient</b>. <b>convenience</b> ist das Nomen."},
-{s:"Many small shops are ___ on cash payments.", b:"depend", a:["dependent"],
- why:"Nach <b>are</b> steht ein Adjektiv: <b>dependent on</b>."},
-{s:"Our ___ on a single supplier is a risk.", b:"depend", a:["dependence","dependency"],
- why:"Nach <b>our</b> fehlt ein Nomen: <b>dependence</b>."},
-{s:"Carrying a lot of cash can be ___.", b:"danger", a:["dangerous"],
- why:"Nach <b>be</b> steht ein Adjektiv: <b>dangerous</b>."},
-{s:"A ___ receives money from the state every month.", b:"pension", a:["pensioner"],
- why:"Gesucht ist die Person: Endung <b>-er</b>. <b>pension</b> ist das Geld."},
-{s:"The company needs ___ assets to pay its bills this month.", b:"liquidity", a:["liquid"],
- why:"Vor dem Nomen <b>assets</b> steht ein Adjektiv: <b>liquid</b>."},
-{s:"It is ___ to promise delivery tomorrow if the goods are not in stock.", b:"responsible", a:["irresponsible"],
- why:"Adjektiv nach <b>is</b>. Der Sinn ist negativ; vor r heißt die Vorsilbe <b>ir-</b>."},
-{s:"Every manager has to take ___ for the team's mistakes.", b:"responsible", a:["responsibility"],
- why:"Nach <b>take</b> fehlt ein Nomen: <b>to take responsibility for</b>."},
-{s:"His desk is a mess; he is completely ___.", b:"organise", a:["disorganised","disorganized"],
- why:"Adjektiv nach <b>is completely</b>. Unordnung: Vorsilbe <b>dis-</b>."},
-{s:"Her speech was a real ___ to the whole team.", b:"inspire", a:["inspiration"],
- why:"Nach <b>a real</b> fehlt ein Nomen: <b>inspiration</b>."},
-{s:"A good negotiator needs tact and ___.", b:"diplomatic", a:["diplomacy"],
- why:"Nach <b>tact and</b> fehlt ein zweites Nomen: <b>diplomacy</b>."},
-{s:"His ___ remarks cost the company an important customer.", b:"diplomatic", a:["undiplomatic"],
- why:"Vor dem Nomen <b>remarks</b> steht ein Adjektiv. Der Sinn ist negativ, also <b>un-</b>."},
-{s:"It is ___ to change the plan every week.", b:"logic", a:["illogical"],
- why:"Adjektiv nach <b>is</b>. Der Sinn ist negativ; vor l heißt die Vorsilbe <b>il-</b>."},
-{s:"Sales rose ___ last year, by more than 30 per cent.", b:"considerable", a:["considerably"],
- why:"Das Wort beschreibt das Verb <b>rose</b>, also Adverb: <b>considerably</b>."},
-{s:"There was a ___ fall in profits in March.", b:"dramatically", a:["dramatic"],
- why:"Vor dem Nomen <b>fall</b> steht ein Adjektiv: <b>dramatic</b>."},
-{s:"Profits increased only ___, by one per cent.", b:"slight", a:["slightly"],
- why:"Das Wort beschreibt das Verb <b>increased</b>, also Adverb: <b>slightly</b>."},
-{s:"The ___ of wealth takes many years.", b:"accumulate", a:["accumulation"],
- why:"Nach <b>the</b> fehlt ein Nomen: <b>accumulation</b>."},
-{s:"The number of visitors has remained ___ since January.", b:"steadily", a:["steady"],
- why:"Nach <b>remain</b> steht wie nach <b>be</b> ein Adjektiv: <b>steady</b>."}
+/* ============================================================
+   LÜCKENTEXTE IM KLAUSURFORMAT
+   s   Sätze, Lücken als {0}, {1} … in der Reihenfolge von g
+   g   Lücken:
+       a    gültige Antworten (die erste wird als Lösung gezeigt)
+       sig  Signalwörter im selben Satz (klein geschrieben) — das erste wird in der Begründung genannt
+       x    Zusatz zur Begründung (optional)
+   wf   b Grundwort · pos n/v/adj/adv · sub thing/person, pos/neg, base/s/ed/ing · sc Art des Signals (SC_RULE)
+        ns  Signal für die Verneinung, wenn sub = neg
+   gram v Verb in Klammern · t Zeitform (TENSE_RULE) · p true = Passiv · tt weitere richtige Zeitformen
+   box  de deutsches Wort aus dem Kasten · pos · sc   — box: alle Wörter im Kasten (mehr als Lücken)
+   prep c Art der Zahl (CAT_RULE)
+   ============================================================ */
+const GAPTEXTS = [
+/* ---------------- Wortbildung ---------------- */
+{id:"wf-pella", type:"wf", title:"A new manager at Pella Foods",
+ s:["When Tom Rhys joined Pella Foods as head of sales, his first {0} was to cut the number of weekly meetings.",
+    "Many employees were {1} with this change because they finally had more time for customers.",
+    "However, the only {2} in the team, Maria Lopez, felt that Tom did not listen to her.",
+    "She thought his style was rather {3} because he made most decisions alone.",
+    "Tom {4} to her in the next meeting and promised to involve the whole team.",
+    "Since then, the atmosphere has improved {5}.",
+    "Most staff now describe him as a {6} and fair boss."],
+ g:[{b:"decide", a:["decision"], pos:"n", sub:"thing", sig:["first","his"], sc:"adjn"},
+    {b:"satisfy", a:["satisfied"], pos:"adj", sub:"pos", sig:["were"], sc:"be", x:"Die Begründung danach ist positiv (<b>finally had more time</b>), also keine Vorsilbe. Gefühl einer Person → <b>-ed</b>."},
+    {b:"account", a:["accountant"], pos:"n", sub:"person", sig:["the","only"], sc:"det", x:"Danach kommt ein Name (<b>Maria Lopez</b>) — es ist eine Person. Einzahl wegen <b>the only</b>."},
+    {b:"democracy", a:["undemocratic"], pos:"adj", sub:"neg", ns:"he made most decisions alone", sig:["was","rather"], sc:"be"},
+    {b:"apology", a:["apologised","apologized"], pos:"v", sub:"ed", sig:["tom"], sc:"sv", x:"Erzählt wird in der Vergangenheit (<b>joined, felt, promised</b>) → Past simple."},
+    {b:"consider", a:["considerably"], pos:"adv", sub:"pos", sig:["improved"], sc:"verb", x:"Wie stark hat es sich verbessert? Das beschreibt das Verb <b>improved</b>."},
+    {b:"rely", a:["reliable"], pos:"adj", sub:"pos", sig:["boss","fair"], sc:"noun", x:"Zwei Adjektive vor <b>boss</b>, verbunden mit <b>and</b>: reliable and fair."}]},
+
+{id:"wf-nordwave", type:"wf", title:"Customer service at Nordwave Telecom",
+ s:["Last year, Nordwave Telecom received a record number of {0} about its call centre.",
+    "Customers said the staff were {1} and often ended calls without solving the problem.",
+    "The company reacted {2} and hired a new head of customer service.",
+    "Her first step was to give every {3} two days of extra training.",
+    "She also made the complaint process much {4}.",
+    "Six months later, customer {5} had risen by 15 per cent.",
+    "The new approach clearly {6} the company's reputation."],
+ g:[{b:"complain", a:["complaints"], pos:"n", sub:"thing", sig:["of"], sc:"prep", x:"Nach <b>a number of</b> steht die Mehrzahl: complaints. Das Verb wäre <i>complain</i>, das Nomen hat ein <b>-t</b>."},
+    {b:"polite", a:["impolite"], pos:"adj", sub:"neg", ns:"ended calls without solving the problem", sig:["were"], sc:"be", x:"Vor <b>p</b> wird aus in- ein <b>im-</b>."},
+    {b:"quick", a:["quickly"], pos:"adv", sub:"pos", sig:["reacted"], sc:"verb"},
+    {b:"employ", a:["employee"], pos:"n", sub:"person", sig:["every"], sc:"det", x:"Nach <b>every</b> Einzahl. Wer bekommt das Training? Die Person, mit der etwas getan wird → <b>-ee</b> (der Arbeitgeber wäre <i>employer</i>)."},
+    {b:"simple", a:["simpler"], pos:"adj", sub:"pos", sig:["much","process"], sc:"deg", x:"<b>make something + Adjektiv</b>. <b>much</b> vor einem Vergleich → Steigerung: simpler."},
+    {b:"satisfy", a:["satisfaction"], pos:"n", sub:"thing", sig:["had","customer"], sc:"subj", x:"<b>customer satisfaction</b> ist das Subjekt von <b>had risen</b>."},
+    {b:"strength", a:["strengthened"], pos:"v", sub:"ed", sig:["approach"], sc:"sv", x:"Subjekt <b>the new approach</b>, Past simple wie <b>received, reacted</b>. Aus dem Nomen strength wird das Verb <b>strengthen</b>."}]},
+
+{id:"wf-startup", type:"wf", title:"Raising money for a start-up",
+ s:["Lena and Jonas want to {0} their small app company into other countries.",
+    "For this, they need a large {1} from outside.",
+    "Banks are often {2} to lend money to young companies without a long history.",
+    "That is why they are talking to several {3} at the moment.",
+    "One business angel thinks their idea is very {4}.",
+    "However, she {5} that the market is big enough.",
+    "If they want her money, they must present their plan more {6}."],
+ g:[{b:"expansion", a:["expand"], pos:"v", sub:"base", sig:["to"], sc:"aux"},
+    {b:"invest", a:["investment"], pos:"n", sub:"thing", sig:["large","a"], sc:"adjn"},
+    {b:"willing", a:["unwilling"], pos:"adj", sub:"neg", ns:"young companies without a long history", sig:["are"], sc:"be", x:"Banken leihen jungen Firmen ungern Geld — der Satz meint das Gegenteil von willing."},
+    {b:"invest", a:["investors"], pos:"n", sub:"person", sig:["several"], sc:"det", x:"Mit wem spricht man? Mit Personen. Nach <b>several</b> Mehrzahl."},
+    {b:"profit", a:["profitable"], pos:"adj", sub:"pos", sig:["very"], sc:"deg"},
+    {b:"doubt", a:["doubts"], pos:"v", sub:"s", sig:["she"], sc:"sv", x:"Present simple mit <b>she</b> → <b>-s</b>. Das Grundwort ist hier schon ein Verb, es fehlt nur die Endung."},
+    {b:"convince", a:["convincingly"], pos:"adv", sub:"pos", sig:["present","more"], sc:"verb", x:"Wie sollen sie präsentieren? <b>more</b> + Adverb."}]},
+
+{id:"wf-meetings", type:"wf", title:"Meetings that work",
+ s:["In many companies, meetings are too long and {0}: nobody knows what has been decided at the end.",
+    "A good meeting needs a clear agenda and a strong {1}.",
+    "The agenda should be sent to all {2} at least two days in advance.",
+    "During the meeting, the chair must make sure that everybody can {3} their opinion.",
+    "Long {4} should be stopped politely.",
+    "If the group cannot reach a {5}, the chair has the casting vote.",
+    "Afterwards, the minutes should be written up {6} and sent out the same day."],
+ g:[{b:"product", a:["unproductive"], pos:"adj", sub:"neg", ns:"nobody knows what has been decided", sig:["are","and"], sc:"be"},
+    {b:"lead", a:["leader"], pos:"n", sub:"person", sig:["strong","a"], sc:"adjn", x:"Wer führt das Meeting? Eine Person → <b>-er</b>."},
+    {b:"participate", a:["participants"], pos:"n", sub:"person", sig:["all"], sc:"det", x:"Nach <b>all</b> Mehrzahl. Wer nimmt teil? Personen → <b>-ant</b>."},
+    {b:"expression", a:["express"], pos:"v", sub:"base", sig:["can"], sc:"aux"},
+    {b:"digress", a:["digressions"], pos:"n", sub:"thing", sig:["long"], sc:"adjn", x:"Ohne <b>a</b> davor und zählbar → Mehrzahl: digressions."},
+    {b:"decide", a:["decision"], pos:"n", sub:"thing", sig:["a"], sc:"det"},
+    {b:"care", a:["carefully"], pos:"adv", sub:"pos", sig:["written"], sc:"verb", x:"Wie wird geschrieben? Adverb zum Verb <b>written up</b>."}]},
+
+{id:"wf-styles", type:"wf", title:"Management styles",
+ s:["An {0} manager makes all decisions without asking the team.",
+    "This style can be {1} in a crisis, when decisions have to be made fast.",
+    "In normal times, however, it often leads to low {2}, and good staff leave the company.",
+    "A {3} manager, on the other hand, involves employees in decisions.",
+    "This takes more time, but people feel {4} and work harder.",
+    "A laissez-faire manager gives the team almost complete {5}.",
+    "This style can fail when the team is young and {6}."],
+ g:[{b:"autocracy", a:["autocratic"], pos:"adj", sub:"pos", sig:["manager"], sc:"noun", x:"<b>An</b> statt <b>a</b>, weil das Wort mit einem Vokal anfängt. Gegenteil ist hier nicht gemeint — keine Vorsilbe."},
+    {b:"effect", a:["effective"], pos:"adj", sub:"pos", sig:["be"], sc:"be"},
+    {b:"motivate", a:["motivation"], pos:"n", sub:"thing", sig:["low"], sc:"adjn"},
+    {b:"democracy", a:["democratic"], pos:"adj", sub:"pos", sig:["manager"], sc:"noun"},
+    {b:"value", a:["valued"], pos:"adj", sub:"pos", sig:["feel"], sc:"be", x:"Wie fühlen sie sich? Gefühl einer Person → <b>-ed</b>: valued (geschätzt)."},
+    {b:"free", a:["freedom"], pos:"n", sub:"thing", sig:["complete"], sc:"adjn"},
+    {b:"experience", a:["inexperienced"], pos:"adj", sub:"neg", ns:"can fail … young", sig:["is","and"], sc:"be"}]},
+
+{id:"wf-kiro", type:"wf", title:"A product launch at Kiro Sports",
+ s:["Next month, Kiro Sports will {0} a new running shoe.",
+    "The shoe is much {1} than the old model.",
+    "The marketing team believes that its main {2} is the low price.",
+    "In tests, runners found the shoe extremely {3}.",
+    "Some {4}, however, sell similar shoes at the same price.",
+    "That is why the advertising campaign must be {5} and different.",
+    "If sales are {6} in the first three months, the shoe will be taken off the market."],
+ g:[{b:"introduction", a:["introduce"], pos:"v", sub:"base", sig:["will"], sc:"aux"},
+    {b:"light", a:["lighter"], pos:"adj", sub:"pos", sig:["much","than"], sc:"deg", x:"<b>than</b> zeigt einen Vergleich → <b>-er</b>."},
+    {b:"attract", a:["attraction"], pos:"n", sub:"thing", sig:["main"], sc:"adjn"},
+    {b:"comfort", a:["comfortable"], pos:"adj", sub:"pos", sig:["extremely"], sc:"deg"},
+    {b:"compete", a:["competitors"], pos:"n", sub:"person", sig:["some"], sc:"det", x:"Wer verkauft? Firmen, die konkurrieren → <b>-or</b> (auch für Firmen). Mehrzahl wegen <b>some</b> und <b>sell</b> ohne -s. <i>competition</i> wäre der Wettbewerb selbst."},
+    {b:"create", a:["creative"], pos:"adj", sub:"pos", sig:["be"], sc:"be"},
+    {b:"satisfy", a:["unsatisfactory","unsatisfying"], pos:"adj", sub:"neg", ns:"will be taken off the market", sig:["are"], sc:"be", x:"Bei Ergebnissen sagt man <b>satisfactory</b>, bei Personen <b>satisfied</b>."}]},
+
+{id:"wf-homeoffice", type:"wf", title:"Working from home",
+ s:["Since 2020, the {0} of working from home has grown strongly.",
+    "Many employees say they are more {1} at home because there are fewer interruptions.",
+    "They also save time and money because they do not have to {2} every day.",
+    "Some managers, however, are {3} with this development.",
+    "They worry that {4} between team members gets worse.",
+    "In addition, new colleagues often feel {5} because they never meet the team in person.",
+    "A mix of office days and home office days {6} to be the best solution for most companies."],
+ g:[{b:"popular", a:["popularity"], pos:"n", sub:"thing", sig:["the"], sc:"det"},
+    {b:"product", a:["productive"], pos:"adj", sub:"pos", sig:["more","are"], sc:"deg"},
+    {b:"commuter", a:["commute"], pos:"v", sub:"base", sig:["to"], sc:"aux", x:"<b>commuter</b> ist die Person, das Verb hat kein -er."},
+    {b:"happy", a:["unhappy"], pos:"adj", sub:"neg", ns:"however … worry", sig:["are"], sc:"be"},
+    {b:"communicate", a:["communication"], pos:"n", sub:"thing", sig:["gets"], sc:"subj"},
+    {b:"isolate", a:["isolated"], pos:"adj", sub:"pos", sig:["feel"], sc:"be"},
+    {b:"appear", a:["appears"], pos:"v", sub:"s", sig:["mix"], sc:"sv", x:"Das Subjekt ist <b>a mix</b> (Einzahl), nicht <b>days</b> → appears mit -s."}]},
+
+/* ---------------- Grammatik ---------------- */
+{id:"gr-brightway", type:"gram", title:"The history of Brightway Ltd",
+ s:["Brightway Ltd {0} in 1998 by two engineers from Leeds.",
+    "At first, the company {1} only small parts for cars.",
+    "Before it {2} the US market in 2010, it {3} three factories in Europe.",
+    "Since then, sales {4} every year.",
+    "At the moment, a new electric motor {5} in the Leeds factory.",
+    "The management expects that it {6} in more than twenty countries next year."],
+ g:[{v:"to found", a:["was founded"], t:"pas", p:true, sig:["1998"], x:"<b>by two engineers</b>: Die Firma tut nichts, sie wird gegründet."},
+    {v:"to produce", a:["produced"], t:"pas", sig:["first","at"], x:"<b>At first</b> = am Anfang, also 1998. Die Geschichte ist abgeschlossen."},
+    {v:"to enter", a:["entered"], t:"pas", sig:["2010"]},
+    {v:"to open, already", a:["had already opened"], t:"pf", sig:["before"], x:"Vor dem Markteintritt 2010 → noch früher. <b>already</b> steht zwischen <b>had</b> und der 3. Form."},
+    {v:"to grow", a:["have grown"], t:"pps", sig:["since"]},
+    {v:"to develop", a:["is being developed"], t:"pp", p:true, sig:["moment"], x:"Progressive Passiv: <b>is being</b> + 3. Form."},
+    {v:"to sell", a:["will be sold"], t:"will", p:true, sig:["next"]}]},
+
+{id:"gr-anna", type:"gram", title:"A busy week in the sales team",
+ s:["Anna Weber usually {0} work at eight o'clock.",
+    "This week, however, she {1} at seven because a big client is visiting.",
+    "She {2} this client for more than five years.",
+    "Right now, she {3} the presentation for tomorrow's meeting.",
+    "She {4} on it since Monday and is still not finished.",
+    "Yesterday, her boss {5} her and asked for some changes.",
+    "She hopes that the client {6} the contract tomorrow."],
+ g:[{v:"to start", a:["starts"], t:"ps", sig:["usually"]},
+    {v:"to start", a:["is starting"], t:"pp", sig:["week","this"], x:"<b>This week</b> ist eine Ausnahme, nicht die Gewohnheit → Progressive."},
+    {v:"to know", a:["has known"], t:"pps", sig:["for"], x:"<b>know</b> ist ein Zustandsverb: keine -ing-Form, deshalb kein Present perfect progressive."},
+    {v:"to prepare", a:["is preparing"], t:"pp", sig:["now"]},
+    {v:"to work", a:["has been working"], t:"ppp", tt:["ppp","pps"], sig:["since"], x:"<b>is still not finished</b>: läuft noch, die Dauer zählt. <i>has worked</i> wird auch akzeptiert."},
+    {v:"to call", a:["called"], t:"pas", sig:["yesterday"]},
+    {v:"to sign", a:["will sign"], t:"will", sig:["tomorrow"]}]},
+
+{id:"gr-itsystem", type:"gram", title:"Our new IT system",
+ s:["Last year, our old IT system {0} by a cloud solution.",
+    "Before the change, all customer data {1} on servers in the basement for over ten years.",
+    "Since the switch, every employee {2} in how to use the new software.",
+    "Every morning, the data {3} automatically.",
+    "Our IT manager says that the system {4} any problems so far.",
+    "Next year, the cloud contract {5} for another three years.",
+    "While I {6} this report yesterday, the system crashed for the first time."],
+ g:[{v:"to replace", a:["was replaced"], t:"pas", p:true, sig:["last"], x:"<b>by a cloud solution</b> → Passiv."},
+    {v:"to store", a:["had been stored"], t:"pf", p:true, sig:["before"], x:"Daten speichern sich nicht selbst → Passiv. Vor dem Wechsel letztes Jahr → Past perfect: <b>had been</b> + 3. Form."},
+    {v:"to train", a:["has been trained"], t:"pps", p:true, sig:["since"]},
+    {v:"to back up", a:["is backed up"], t:"ps", p:true, sig:["every"]},
+    {v:"to cause, not", a:["has not caused"], t:"pps", sig:["far","so"], x:"<b>so far</b> → Present perfect. Das System verursacht selbst (keine) Probleme → aktiv."},
+    {v:"to renew", a:["will be renewed"], t:"will", p:true, sig:["next"]},
+    {v:"to write", a:["was writing"], t:"pap", sig:["while"], x:"Das Schreiben lief, als der Absturz dazwischenkam (<b>crashed</b>)."}]},
+
+{id:"gr-mia", type:"gram", title:"Mia's start-up",
+ s:["Three years ago, Mia Torres {0} her job at a big bank.",
+    "Before she quit, she {1} a detailed business plan.",
+    "Today, her company {2} twelve people.",
+    "So far, two investors {3} money into the business.",
+    "At the moment, Mia {4} for a bigger office.",
+    "Last month, she {5} six offices, but none of them was right.",
+    "She thinks the company {6} more space next year."],
+ g:[{v:"to leave", a:["left"], t:"pas", sig:["ago"], x:"Unregelmäßig: leave – left – left."},
+    {v:"to write, already", a:["had already written"], t:"pf", sig:["before"], x:"write – wrote – <b>written</b>."},
+    {v:"to employ", a:["employs"], t:"ps", sig:["today"], x:"<b>Today</b> beschreibt hier den Zustand, nichts, was gerade abläuft. Firma = it → <b>-s</b>."},
+    {v:"to put", a:["have put"], t:"pps", sig:["far","so"]},
+    {v:"to look", a:["is looking"], t:"pp", sig:["moment"]},
+    {v:"to visit", a:["visited"], t:"pas", sig:["last"]},
+    {v:"to need", a:["will need"], t:"will", sig:["next","thinks"]}]},
+
+{id:"gr-complaint", type:"gram", title:"A letter of complaint",
+ s:["Dear Sir or Madam, I {0} a laptop from your online shop on 3 March.",
+    "When it {1}, the screen was broken.",
+    "I {2} your hotline five times since then, but nobody has helped me.",
+    "Yesterday, while I {3} on the phone for forty minutes, the line went dead.",
+    "I {4} a refund last week, but I have not received any money yet.",
+    "I {5} the laptop since it arrived.",
+    "If I do not hear from you within a week, I {6} a lawyer."],
+ g:[{v:"to buy", a:["bought"], t:"pas", sig:["march","3","on"], x:"buy – <b>bought</b> – bought."},
+    {v:"to arrive", a:["arrived"], t:"pas", sig:["when","was"]},
+    {v:"to call", a:["have called"], t:"pps", sig:["since"]},
+    {v:"to wait", a:["was waiting"], t:"pap", sig:["while"]},
+    {v:"to promise", a:["was promised"], t:"pas", p:true, sig:["last"], x:"Ich habe nichts versprochen — mir wurde etwas versprochen → Passiv."},
+    {v:"to use, not", a:["have not used"], t:"pps", sig:["since"]},
+    {v:"to contact", a:["will contact"], t:"will", sig:["if"], x:"If-Satz Typ 1: <b>if</b> + Present simple, im Hauptsatz <b>will</b>."}]},
+
+{id:"gr-bank", type:"gram", title:"From our bank's annual report",
+ s:["In the last financial year, our bank {0} a profit of €12 million.",
+    "In 2025, the number of online customers {1} by 20 per cent.",
+    "Since January, three of our branches {2} to a competitor.",
+    "Currently, our IT department {3} a new mobile app.",
+    "The app {4} next spring.",
+    "Many of our customers {5} for this service for years.",
+    "Before the new rules came into force in 2024, customers {6} a fee for every transfer."],
+ g:[{v:"to make", a:["made"], t:"pas", sig:["last"]},
+    {v:"to rise", a:["rose"], t:"pas", sig:["2025"], x:"rise – <b>rose</b> – risen."},
+    {v:"to sell", a:["have been sold"], t:"pps", p:true, sig:["since"], x:"Filialen verkaufen sich nicht selbst → Passiv."},
+    {v:"to build", a:["is building"], t:"pp", sig:["currently"]},
+    {v:"to launch", a:["will be launched"], t:"will", p:true, sig:["next"]},
+    {v:"to ask", a:["have been asking","have asked"], t:"ppp", tt:["ppp","pps"], sig:["for","years"], x:"<b>for years</b> und noch immer → Dauer. <i>have asked</i> geht auch."},
+    {v:"to charge", a:["had been charged","were charged"], t:"pf", p:true, tt:["pf","pas"], sig:["before"], x:"Den Kunden wurde eine Gebühr berechnet → Passiv. Vor 2024 → Past perfect; <i>were charged</i> geht auch."}]},
+
+{id:"gr-fair", type:"gram", title:"Planning the trade fair",
+ s:["Every year, our company {0} part in a big trade fair in Munich.",
+    "Our stand {1} by a professional agency every time.",
+    "At the moment, the marketing team {2} the brochures.",
+    "Last year, we {3} over 300 potential customers at the fair.",
+    "By the end of that year, we {4} contracts with 25 of them.",
+    "I {5} on the guest list since eight o'clock this morning.",
+    "I am sure the fair {6} a great success again."],
+ g:[{v:"to take", a:["takes"], t:"ps", sig:["every"]},
+    {v:"to design", a:["is designed"], t:"ps", p:true, sig:["every","time"], x:"<b>by a professional agency</b> → Passiv."},
+    {v:"to print", a:["is printing"], t:"pp", sig:["moment"]},
+    {v:"to meet", a:["met"], t:"pas", sig:["last"]},
+    {v:"to sign", a:["had signed"], t:"pf", sig:["by"], x:"<b>By the end of that year</b>: Zum Zeitpunkt in der Vergangenheit war es schon passiert → Past perfect."},
+    {v:"to work", a:["have been working"], t:"ppp", tt:["ppp","pps"], sig:["since"], x:"Seit heute früh und noch immer → Present perfect progressive. <i>have worked</i> wird auch akzeptiert."},
+    {v:"to be", a:["will be"], t:"will", sig:["sure"], x:"Vorhersage: <b>I am sure</b> → will."}]},
+
+/* ---------------- Deutscher Wortkasten ---------------- */
+{id:"bx-loan", type:"box", title:"Buying a flat",
+ box:["Hypothek","Sicherheit","Darlehensbetrag","Zinsen","Insolvenz","Gläubiger","Dividende","Übernahme","Dauerauftrag"],
+ s:["When Carla wanted to buy a flat, she took out a {0} with a term of 25 years.",
+    "The bank asked for the flat as {1}, so it can sell the flat if she stops paying.",
+    "Every month, she pays back part of the {2} and also the {3} on the loan.",
+    "If a company cannot pay its debts, it may have to file for {4}.",
+    "In that case, the {5} often lose a large part of their money."],
+ g:[{de:"Hypothek", a:["mortgage"], pos:"n", sig:["a"], sc:"det"},
+    {de:"Sicherheit", a:["collateral","security"], pos:"n", sig:["as"], sc:"prep"},
+    {de:"Darlehensbetrag", a:["principal"], pos:"n", sig:["the"], sc:"det"},
+    {de:"Zinsen", a:["interest"], pos:"n", sig:["the"], sc:"det", x:"<b>interest</b> ist im Englischen Einzahl: the interest on the loan."},
+    {de:"Insolvenz", a:["bankruptcy","insolvency"], pos:"n", sig:["for"], sc:"prep"},
+    {de:"Gläubiger", a:["creditors"], pos:"n", sig:["the"], sc:"det", x:"Mehrzahl: <b>lose</b> ohne -s und <b>their</b> danach."}]},
+
+{id:"bx-funding", type:"box", title:"Funding a start-up",
+ box:["Eigenkapital","Kredit","Risikokapital","Anteil","Subvention","Gewinn","Pfandleiher","Abhebung","Fusion"],
+ s:["Most founders start with their own money, which is called {0}.",
+    "Banks are often not willing to give a {1} to a company without a track record.",
+    "That is why many start-ups look for {2}, which is money from investors who accept a high risk.",
+    "In return, the investors receive a {3} of the company.",
+    "Some governments also pay a {4} to young companies in new industries.",
+    "Investors hope that the company will make a large {5} in a few years."],
+ g:[{de:"Eigenkapital", a:["equity"], pos:"n", sig:["called"], sc:"obj"},
+    {de:"Kredit", a:["loan"], pos:"n", sig:["a"], sc:"det"},
+    {de:"Risikokapital", a:["venture capital"], pos:"n", sig:["for"], sc:"prep"},
+    {de:"Anteil", a:["share","stake"], pos:"n", sig:["a"], sc:"det"},
+    {de:"Subvention", a:["subsidy","grant"], pos:"n", sig:["a"], sc:"det"},
+    {de:"Gewinn", a:["profit"], pos:"n", sig:["large"], sc:"adjn"}]},
+
+{id:"bx-service", type:"box", title:"A broken phone",
+ box:["Beschwerde","sich entschuldigen","Ersatz","Rückerstattung","Entschädigung","zufrieden","Lippenbekenntnis","Frist","Belegschaft"],
+ s:["Yesterday, a customer made a {0} because her new phone did not work.",
+    "Our employee {1} immediately and offered her two options.",
+    "She could get a {2}, which means a new phone of the same model, or a full {3}.",
+    "She also received a voucher as {4} for the trouble.",
+    "In the end, the customer was very {5} with the service."],
+ g:[{de:"Beschwerde", a:["complaint"], pos:"n", sig:["a"], sc:"det"},
+    {de:"sich entschuldigen", a:["apologised","apologized"], pos:"v", sig:["employee"], sc:"sv", x:"Erzählt in der Vergangenheit (<b>made, offered</b>) → <b>apologised</b>."},
+    {de:"Ersatz", a:["replacement"], pos:"n", sig:["a"], sc:"det"},
+    {de:"Rückerstattung", a:["refund"], pos:"n", sig:["full"], sc:"adjn"},
+    {de:"Entschädigung", a:["compensation"], pos:"n", sig:["as"], sc:"prep"},
+    {de:"zufrieden", a:["satisfied","pleased","happy"], pos:"adj", sig:["very","was"], sc:"deg"}]},
+
+{id:"bx-meeting", type:"box", title:"A difficult meeting",
+ box:["Tagesordnung","Abschweifung","Konsens","Enthaltung","entscheidende Stimme","Frist","Vorgänger","Markteinführung","Hypothek"],
+ s:["Before the meeting, the chair sent everybody the {0}.",
+    "The discussion took a long time because of several {1} about holiday plans.",
+    "The team could not reach a {2} on the new budget.",
+    "In the vote, four people voted yes, four voted no and there was one {3}.",
+    "So the chair had to use her {4}.",
+    "The project now has a strict {5}: everything must be finished by 30 June."],
+ g:[{de:"Tagesordnung", a:["agenda"], pos:"n", sig:["the"], sc:"det"},
+    {de:"Abschweifung", a:["digressions"], pos:"n", sig:["several"], sc:"det", x:"Nach <b>several</b> Mehrzahl."},
+    {de:"Konsens", a:["consensus","agreement"], pos:"n", sig:["a"], sc:"det"},
+    {de:"Enthaltung", a:["abstention"], pos:"n", sig:["one"], sc:"det"},
+    {de:"entscheidende Stimme", a:["casting vote"], pos:"n", sig:["her"], sc:"det"},
+    {de:"Frist", a:["deadline"], pos:"n", sig:["strict"], sc:"adjn"}]},
+
+{id:"bx-ceo", type:"box", title:"A new CEO",
+ box:["Übernahme","Vorgänger","autokratisch","Verhältnis","Belegschaft","Vorbild","Zinsen","Enthaltung","Pfandleiher"],
+ s:["After the {0} of the company by a large competitor, a new CEO was appointed.",
+    "Her {1} had made all decisions alone.",
+    "His style was very {2}, and many employees were afraid of him.",
+    "The new CEO wants to build a good {3} with the staff.",
+    "She talks to the whole {4} every Monday.",
+    "Many young managers see her as a {5}."],
+ g:[{de:"Übernahme", a:["takeover"], pos:"n", sig:["the"], sc:"det"},
+    {de:"Vorgänger", a:["predecessor"], pos:"n", sig:["her"], sc:"det"},
+    {de:"autokratisch", a:["autocratic"], pos:"adj", sig:["very"], sc:"deg"},
+    {de:"Verhältnis", a:["rapport","relationship"], pos:"n", sig:["good"], sc:"adjn"},
+    {de:"Belegschaft", a:["workforce","staff"], pos:"n", sig:["whole"], sc:"adjn"},
+    {de:"Vorbild", a:["role model"], pos:"n", sig:["a"], sc:"det"}]},
+
+{id:"bx-banking", type:"box", title:"Tom's money",
+ box:["Dauerauftrag","Abhebung","Dividende","Abschwung","Fusion","Kredithai","Tagesordnung","Ersatz","Vermittler"],
+ s:["Tom pays his rent by {0}, so the money leaves his account automatically on the first of every month.",
+    "Last week he made a {1} of €200 at a cash machine.",
+    "He also owns shares in an energy company, which pays him a {2} once a year.",
+    "During the economic {3} last year, the value of his shares fell.",
+    "Now there are rumours of a {4} with another energy company.",
+    "His friend once borrowed money from a {5} and had to pay 40 per cent interest."],
+ g:[{de:"Dauerauftrag", a:["standing order"], pos:"n", sig:["by"], sc:"prep"},
+    {de:"Abhebung", a:["withdrawal"], pos:"n", sig:["a"], sc:"det"},
+    {de:"Dividende", a:["dividend"], pos:"n", sig:["a"], sc:"det"},
+    {de:"Abschwung", a:["downturn"], pos:"n", sig:["economic"], sc:"adjn"},
+    {de:"Fusion", a:["merger"], pos:"n", sig:["a"], sc:"det"},
+    {de:"Kredithai", a:["loan shark"], pos:"n", sig:["a"], sc:"det"}]},
+
+/* ---------------- Präpositionen bei Trends ---------------- */
+{id:"pr-ebikes", type:"prep", title:"Sales of e-bikes",
+ s:["{0} 2020, sales of e-bikes in Germany stood {1} 1.9 million.",
+    "{2} 2020 {3} 2022, they rose {4} 2.2 million.",
+    "This was an increase {5} 300,000 in two years.",
+    "In 2023, sales fell {6} 100,000 and then levelled off {7} about 2.1 million."],
+ g:[{a:["in"], c:"time"}, {a:["at"], c:"point"},
+    {a:["from"], c:"period"}, {a:["to"], c:"period"}, {a:["to"], c:"end", x:"Von 1,9 auf 2,2 Millionen: 2,2 ist der Endstand."},
+    {a:["of"], c:"noun"}, {a:["by"], c:"diff", x:"Von 2,2 auf 2,1 Millionen: 100.000 ist der Unterschied."}, {a:["at"], c:"point"}]},
+
+{id:"pr-coffee", type:"prep", title:"Coffee prices",
+ s:["The price of coffee beans rose sharply {0} March.",
+    "It went up {1} $2.40 {2} $3.10 per kilo.",
+    "This was a rise {3} almost 30 per cent.",
+    "Prices peaked {4} $3.50 in June.",
+    "After that, they dropped {5} 50 cents {6} $3.00.",
+    "{7} July and September, the price remained stable {8} this level."],
+ g:[{a:["in"], c:"time"}, {a:["from"], c:"start"}, {a:["to"], c:"end"},
+    {a:["of"], c:"noun"}, {a:["at"], c:"point"},
+    {a:["by"], c:"diff", x:"Von $3,50 auf $3,00: 50 Cent ist der Unterschied, $3,00 der Endstand."}, {a:["to"], c:"end"},
+    {a:["between"], c:"period", x:"<b>between</b> … <b>and</b>: das <b>and</b> steht schon im Satz."}, {a:["at"], c:"point"}]},
+
+{id:"pr-unemployment", type:"prep", title:"Unemployment in the region",
+ s:["Unemployment in the region reached a peak {0} 9 per cent {1} 2019.",
+    "Since then, it has fallen steadily {2} 6 per cent.",
+    "That is a fall {3} three percentage points.",
+    "Last year alone, the rate went down {4} one percentage point.",
+    "Experts expect it to stay {5} around 6 per cent {6} 2026 and 2028."],
+ g:[{a:["of"], c:"noun", x:"<b>a peak of</b>: Nomen + Zahl. Beim Verb hieße es <i>peaked at</i>."}, {a:["in"], c:"time"},
+    {a:["to"], c:"end"}, {a:["of"], c:"noun"}, {a:["by"], c:"diff"},
+    {a:["at"], c:"point"}, {a:["between"], c:"period"}]},
+
+{id:"pr-website", type:"prep", title:"Visitors to our website",
+ s:["{0} January, our website had 40,000 visitors.",
+    "After the new advertising campaign, the number doubled {1} 80,000 {2} April.",
+    "This was an increase {3} 40,000 in just three months.",
+    "In May, the number of visitors dropped slightly {4} 5,000.",
+    "It then remained stable {5} 75,000 {6} June {7} August."],
+ g:[{a:["in"], c:"time"}, {a:["to"], c:"end"}, {a:["in"], c:"time"},
+    {a:["of"], c:"noun"}, {a:["by"], c:"diff", x:"Von 80.000 auf 75.000: 5.000 ist der Unterschied."},
+    {a:["at"], c:"point"}, {a:["from"], c:"period"}, {a:["to"], c:"period"}]},
+
+{id:"pr-shares", type:"prep", title:"Dalton Energy shares",
+ s:["Shares in Dalton Energy opened the year {0} €45.",
+    "By the end of February, they had climbed {1} €52, a gain {2} €7.",
+    "{3} the spring, the price fell {4} 15 per cent.",
+    "It hit a low {5} €44 {6} May.",
+    "Since then, it has recovered and is now trading {7} €49."],
+ g:[{a:["at"], c:"point", x:"<b>open at, close at, stand at</b>: Stand an einem Punkt."}, {a:["to"], c:"end"}, {a:["of"], c:"noun"},
+    {a:["in"], c:"time", x:"<b>in the spring</b>, wie bei Monaten und Jahren."}, {a:["by"], c:"diff"},
+    {a:["of"], c:"noun", x:"<b>a low of</b>, <b>a high of</b>, <b>a peak of</b>: Nomen + Zahl."}, {a:["in"], c:"time"},
+    {a:["at"], c:"point", x:"<b>trade at</b>: aktueller Stand."}]},
+
+{id:"pr-market", type:"prep", title:"Our market share",
+ s:["{0} 2021 and 2024, our market share grew {1} 12 per cent {2} 18 per cent.",
+    "This was a rise {3} six percentage points.",
+    "Our main competitor's share went down {4} four percentage points over the same period.",
+    "{5} 2025, our share stood {6} 19 per cent, and we expect it to increase {7} another two points next year."],
+ g:[{a:["between"], c:"period"}, {a:["from"], c:"start"}, {a:["to"], c:"end"},
+    {a:["of"], c:"noun"}, {a:["by"], c:"diff"},
+    {a:["in"], c:"time"}, {a:["at"], c:"point"}, {a:["by"], c:"diff", x:"<b>another two points</b> ist der Unterschied, nicht der Endstand."}]}
 ];
+
 
 /* ============================================================
    FOKUSSÄTZE aus dem Writing-Drill (Chat mit Claude)
@@ -1501,14 +1231,111 @@ const FOCUS = {
 };
 
 /* ============================================================
+   REGELN — daraus setzt die App jede Begründung zusammen.
+   So ist jede Erklärung gleich gebaut, egal aus welchem Text die Lücke kommt.
+   ============================================================ */
+const POS_OPTS = [["n","Nomen"],["v","Verb"],["adj","Adjektiv"],["adv","Adverb"]];
+const POS_NAME = Object.fromEntries(POS_OPTS);
+const SUB_OPTS = {
+  n:   [["thing","Sache / Handlung"],["person","Person"]],
+  adj: [["pos","wie das Grundwort"],["neg","das Gegenteil (un-, in-, dis- …)"]],
+  adv: [["pos","wie das Grundwort"],["neg","das Gegenteil (un-, in-, dis- …)"]],
+  v:   [["base","Grundform"],["s","mit -s (he / she / it)"],["ed","Vergangenheit / 3. Form"],["ing","-ing-Form"]]
+};
+const SUB_Q = {
+  n:"Sache oder Person?", adj:"Meint der Satz das Grundwort oder sein Gegenteil?", adv:"Meint der Satz das Grundwort oder sein Gegenteil?",
+  v:"Welche Form braucht das Verb?"
+};
+const SUB_NAME = {thing:"Sache", person:"Person", pos:"wie Grundwort", neg:"Gegenteil", base:"Grundform", s:"-s", ed:"Vergangenheit / 3. Form", ing:"-ing"};
+
+/* Woran man die Wortart erkennt: sc = Art des Signals */
+const SC_RULE = {
+  det:   "Davor steht ein Begleiter (<b>a, the, my, its, their, this, many, some</b>). Auf einen Begleiter folgt ein Nomen.",
+  adjn:  "Davor steht ein Adjektiv. Ein Adjektiv beschreibt immer ein Nomen — das Nomen fehlt.",
+  prep:  "Davor steht eine Präposition (<b>of, for, in, with, about, on</b>). Nach einer Präposition kommt ein Nomen.",
+  obj:   "Davor steht ein Verb, die Lücke ist das Objekt: wen oder was? Ein Objekt ist ein Nomen.",
+  subj:  "Die Lücke ist das Subjekt, direkt danach kommt das Verb. Ein Subjekt ist ein Nomen.",
+  be:    "Davor steht eine Form von <b>be, become, seem, feel, look</b> ohne Artikel. Danach beschreibt ein Adjektiv das Subjekt.",
+  deg:   "Davor steht <b>very, too, so, more, most, quite, extremely</b>. Das verstärkt ein Adjektiv.",
+  noun:  "Danach steht ein Nomen. Was vor einem Nomen steht und es beschreibt, ist ein Adjektiv.",
+  sv:    "Davor steht das Subjekt, und im Satz fehlt noch das Verb. Also ist die Lücke das Verb.",
+  aux:   "Davor steht <b>to, can, should, must, will, did, does</b>. Danach kommt ein Verb.",
+  verb:  "Die Lücke beschreibt, <b>wie</b> etwas getan wird, also das Verb. Das macht ein Adverb mit <b>-ly</b>.",
+  adjadv:"Die Lücke steht vor einem Adjektiv und sagt, wie sehr. Das macht ein Adverb mit <b>-ly</b>.",
+  sent:  "Die Lücke steht vorn und bezieht sich auf den ganzen Satz. Das macht ein Adverb mit <b>-ly</b>."
+};
+const SUB_RULE = {
+  thing: "Gemeint ist eine Sache oder Handlung → Endungen wie <b>-tion, -sion, -ment, -ness, -ity, -ance, -ence</b>.",
+  person:"Gemeint ist eine Person (wer tut es?) → Endungen wie <b>-er, -or, -ant, -ent, -ist, -ee</b>.",
+  pos:   "Gemeint ist dasselbe wie das Grundwort → keine Vorsilbe.",
+  neg:   "Der Satz meint das Gegenteil → Vorsilbe <b>un-, in-, dis-</b>; <b>im-</b> vor p/m, <b>ir-</b> vor r, <b>il-</b> vor l.",
+  base:  "Grundform: nach <b>to, can, should, must, will, do/does/did</b> und bei <b>I, you, we, they</b> im Present simple.",
+  s:     "Present simple mit <b>he / she / it</b> oder einer Firma → Verb mit <b>-s</b>.",
+  ed:    "Vergangenheit, oder 3. Form nach <b>have / has / had</b> und im Passiv nach <b>be</b>.",
+  ing:   "Nach <b>be</b> (Progressive) oder nach einer Präposition steht <b>-ing</b>."
+};
+const TENSE_OPTS = [["ps","Present simple"],["pp","Present progressive"],["pas","Past simple"],["pap","Past progressive"],
+                    ["pps","Present perfect"],["ppp","Present perfect progressive"],["pf","Past perfect"],["will","will-Future"]];
+const TENSE_NAME = Object.fromEntries(TENSE_OPTS);
+const TENSE_RULE = {
+  ps:  "Gewohnheit, Fakt, Ablauf. Signale: <b>usually, every, always, often, normally</b>. Bei he / she / it das <b>-s</b>.",
+  pp:  "Läuft gerade oder in dieser Phase. Signale: <b>now, at the moment, currently, this week, Look!</b>",
+  pas: "Abgeschlossen, mit Zeitpunkt in der Vergangenheit. Signale: <b>yesterday, last …, … ago, in 2019, when</b>.",
+  pap: "Lief gerade, als etwas anderes dazwischenkam. Signale: <b>while</b>, <b>when</b> + Past simple, <b>at 10 o'clock yesterday</b>.",
+  pps: "Von früher bis jetzt, oder das Ergebnis zählt jetzt — ohne Zeitpunkt. Signale: <b>since, for, already, yet, ever, never, so far, recently, this year</b>.",
+  ppp: "Läuft seit einer Weile und noch immer, die Dauer zählt. Signale: <b>for / since</b> + Dauer, <b>all day, how long</b>.",
+  pf:  "Noch früher als ein anderes Ereignis in der Vergangenheit. Signale: <b>before, by the time, after, already</b> + Past simple.",
+  will:"Vorhersage, Versprechen, spontaner Entschluss. Signale: <b>tomorrow, next …, soon, probably, I think, in 2030</b>."
+};
+const VOICE_OPTS = [["a","Aktiv"],["p","Passiv"]];
+const PASSIVE_RULE = "Passiv: Das Subjekt tut nichts selbst, mit ihm wird etwas getan (oft mit <b>by</b>). Form: <b>be</b> in der passenden Zeit + 3. Form (<b>was built, has been sent, is checked</b>).";
+const ACTIVE_RULE = "Aktiv: Das Subjekt tut selbst etwas.";
+
+const CAT_OPTS = [["diff","Unterschied — um wie viel?"],["end","Endstand — wo kommt die Zahl an?"],["start","Startwert — wo geht die Zahl los?"],
+                  ["point","Stand an einem Punkt (peak, stand, level off)"],["noun","Nomen + Zahl (an increase …)"],
+                  ["time","Zeitpunkt (Jahr, Monat)"],["period","Zeitraum (from … to, between … and)"]];
+const CAT_NAME = Object.fromEntries(CAT_OPTS);
+const CAT_RULE = {
+  diff:  "Die Zahl ist der <b>Unterschied</b>, um den sich etwas ändert → <b>by</b>. <i>Sales rose by 20,000.</i>",
+  end:   "Die Zahl ist der <b>Endstand</b>, wo es nach der Bewegung ankommt → <b>to</b>. <i>Sales fell to 10,000.</i>",
+  start: "Die Zahl ist der <b>Startwert</b> → <b>from</b>, meist mit <b>to</b> danach. <i>rose from 40,000 to 60,000</i>",
+  point: "Die Zahl ist ein <b>Stand</b> an einem Punkt. Nach <b>peak, stand, start, level off, remain stable</b> → <b>at</b>. <i>Sales peaked at 60,000.</i>",
+  noun:  "Vor der Zahl steht ein <b>Nomen</b> (an increase, a fall, a peak, a total) → <b>of</b>. <i>an increase of 5%</i>",
+  time:  "Jahr oder Monat → <b>in</b>. <i>in 2019, in March</i>",
+  period:"Zeitraum: <b>from</b> … <b>to</b>, <b>between</b> … <b>and</b>. <i>between 2018 and 2020</i>"
+};
+const PREP_BOX = ["at","in","to","of","by","from","between"];
+
+const GTYPE = {
+  wf:   {label:"Wortbildung", short:"Wortbildung", sub:"Grundwort in die Form bringen, die die Lücke braucht",
+         how:"Erst die Wortart, dann woran du sie erkennst, dann die Feinfrage, dann schreiben."},
+  gram: {label:"Grammatik", short:"Grammatik", sub:"Verb in Klammern in die richtige Zeit, aktiv oder passiv",
+         how:"Erst das Zeitsignal antippen, dann Zeitform und Aktiv/Passiv wählen, dann schreiben."},
+  box:  {label:"Deutscher Wortkasten", short:"Wortkasten", sub:"Deutsche Wörter zuordnen, auf Englisch einsetzen",
+         how:"Erst die Wortart, dann das deutsche Wort aus dem Kasten, dann das englische Wort schreiben. Im Kasten sind mehr Wörter als Lücken."},
+  prep: {label:"Präpositionen bei Trends", short:"Präpositionen", sub:"at, in, to, of, by, from, between",
+         how:"Erst klären, was die Zahl ist, dann die Präposition antippen."}
+};
+const STEP_NAME = {
+  pos:"Wortart erkannt", sig:"Signalwort gefunden", sub:"Feinfrage", tense:"Zeitform gewählt", voice:"Aktiv / Passiv",
+  de:"Deutsches Wort zugeordnet", cat:"Art der Zahl erkannt", write:"Am Ende richtig geschrieben"
+};
+const SUB_STEP_NAME = {wf:"Feinfrage: Sache/Person, Gegenteil, Verbform"};
+const EXAM_DATE = "2027-02-11";   // M3W-Klausur, Do 08:00 (Stand 06.12.2026)
+
+/* ============================================================
    STATE
    ============================================================ */
 const KEY = "dailyEnglish.v2";
 const BLANK = {
-  topics:{},          // je Thema: {n: Runden, ok: Treffer, total: Aufgaben}
-  texts:[],
-  vocab:{},           // je Wortschatz-Aufgabe: {n: wie oft, ok: Treffer, s: Treffer in Folge, l: letzter Versuch richtig (1/0)}
-  stats:{fixOk:0, fixN:0, trOk:0, trN:0, words:0, seconds:0, rounds:0, vocOk:0, vocN:0, vocRounds:0}
+  topics:{},          // alt: je Grammatikthema — bleibt für alte Sicherungen stehen
+  texts:[],           // alt: Texte aus dem früheren Schreibteil
+  vocab:{},           // je Wortschatz-Aufgabe: {n, ok, s: Treffer in Folge, l: letzter Versuch richtig (1/0)}
+  gt:{},              // je Lückentext: {n: Runden, ok: richtige Lücken letzte Runde, total: Lücken, d: Datum}
+  gtype:{},           // je Aufgabenart: {n: Runden, d: zuletzt geübt}
+  diag:{},            // je Aufgabenart → Schritt: {n, err, c: {"gewählt>richtig": wie oft}}
+  exam:false,         // Klausurmodus: ohne Begründungsschritte
+  stats:{fixOk:0, fixN:0, trOk:0, trN:0, words:0, seconds:0, rounds:0, vocOk:0, vocN:0, vocRounds:0, gapN:0, gapOk:0, gapRounds:0}
 };
 
 function load(){
@@ -1527,47 +1354,59 @@ const today = () => {
   const d = new Date(), p = n => String(n).padStart(2, "0");
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
 };
+function daysToExam(){
+  const t = new Date(today() + "T00:00:00"), e = new Date(EXAM_DATE + "T00:00:00");
+  return Math.round((e - t) / 86400000);
+}
 
-/* Nächstes Thema: erst was du noch nie hattest, danach das, was am schlechtesten sitzt.
-   Kein Kalender, kein Tageszähler — die App entscheidet, du drückst nur Start. */
-/* nach Titel gespeichert, nicht nach Position — so überlebt der Fortschritt neue Themen */
-function topicStat(i){ return S.topics[UNITS[i].t] || {n:0, ok:0, total:0}; }
-function strength(i){ const t = topicStat(i); return t.total ? t.ok / t.total : null; }
-function pickNext(){
-  let best = 0, bestScore = Infinity;
-  for(let i = 0; i < UNITS.length; i++){
-    const t = topicStat(i);
-    const score = t.n * 10 + (t.total ? (t.ok / t.total) * 3 : 0);
-    if(score < bestScore){ bestScore = score; best = i; }
-  }
-  return best;
+function shuffled(a){
+  const r = a.slice();
+  for(let i = r.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+  return r;
 }
 
 /* ============================================================
-   WORTSCHATZ-AUSWAHL
-   Vier Aufgabenarten: def (Begriff definieren), find (Begriff zur Definition),
-   wf (Wortbildung), tr (Übersetzen gemischt: Conditionals, Relativsätze, Passiv).
-   Reihenfolge: erst was zuletzt daneben ging, dann Neues, dann was am wenigsten sitzt.
+   AUSWAHL DER LÜCKENTEXTE
+   Arten: die, die am längsten nicht dran war. Texte: erst neue, dann der mit
+   der schwächsten letzten Runde. Ein Text vom selben Tag kommt nicht nochmal.
+   ============================================================ */
+function pickTypes(n){
+  const keys = shuffled(Object.keys(GTYPE));
+  keys.sort((a, b) => {
+    const A = S.gtype[a] || {n:0, d:""}, B = S.gtype[b] || {n:0, d:""};
+    return A.d < B.d ? -1 : A.d > B.d ? 1 : A.n - B.n;
+  });
+  return keys.slice(0, n);
+}
+function textScore(tx){
+  const st = S.gt[tx.id];
+  if(!st) return -1;                                    // neu
+  return (st.total ? st.ok / st.total : 1) + st.n * 0.15 + (st.d === today() ? 10 : 0);
+}
+function pickText(type){
+  const pool = shuffled(GAPTEXTS.filter(t => t.type === type));
+  pool.sort((a, b) => textScore(a) - textScore(b));
+  return pool[0];
+}
+function typeStat(type){
+  const texts = GAPTEXTS.filter(t => t.type === type);
+  let seen = 0, ok = 0, total = 0;
+  texts.forEach(t => { const st = S.gt[t.id]; if(st){ seen++; ok += st.ok; total += st.total; } });
+  return {seen, all: texts.length, pct: total ? Math.round(ok / total * 100) : null};
+}
+
+/* ============================================================
+   WORTSCHATZ-AUSWAHL (Definieren, Begriff finden, Fokussätze)
    ============================================================ */
 const VKIND = {
   def:  {label:"Definieren",       pre:"d:"},
   find: {label:"Begriff finden",   pre:"f:"},
-  wf:   {label:"Wortbildung",      pre:"w:"},
-  tr:   {label:"Übersetzen gemischt", pre:"t:"},
   fs:   {label:"Fokussätze",       pre:"s:"}
 };
-const MIX_UNITS = /Conditional|Relativs|Passiv|unless/;
-
 function vocabItems(kind){
   if(kind === "def" || kind === "find")
     return VOCAB.map(v => ({kind, id: VKIND[kind].pre + v.w, word: v.w, v}));
-  if(kind === "wf")
-    return WORDFORM.map(x => ({kind, id: "w:" + x.b + ">" + x.a[0], x}));
-  if(kind === "fs")
-    return FOCUS.items.filter(f => FOCUS.active.includes(f.m)).map(f => ({kind, id: "s:" + f.de, f}));
-  const out = [];
-  UNITS.forEach(u => { if(MIX_UNITS.test(u.t)) u.tr.forEach(t => out.push({kind, id: "t:" + t.de, t, unit: u.t})); });
-  return out;
+  return FOCUS.items.filter(f => FOCUS.active.includes(f.m)).map(f => ({kind, id: "s:" + f.de, f}));
 }
 function vscore(id){
   const st = S.vocab[id];
@@ -1575,18 +1414,11 @@ function vscore(id){
   if(st.l === 0) return 0;       // zuletzt daneben: kommt zuerst wieder
   return 2 + (st.s || 1);        // sitzt: je länger die Serie, desto später
 }
-function shuffled(a){
-  const r = a.slice();
-  for(let i = r.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
-  return r;
-}
-/* spec: [["def",1],["find",1],…] — ein Begriff kommt in einer Runde nie doppelt vor.
-   Bei "fs" engt ein dritter Wert auf ein Muster ein: ["fs",1,"pron"] */
+/* spec: [["def",2],["find",2]] — ein Begriff kommt in einer Runde nie doppelt vor */
 function buildRound(spec){
   const used = new Set(), round = [];
-  spec.forEach(([kind, n, m]) => {
-    const items = vocabItems(kind).filter(it => !m || it.f.m === m);
-    /* eigene Sätze aus dem Drill kommen vor fremden neuen Sätzen dran */
+  spec.forEach(([kind, n]) => {
+    const items = vocabItems(kind);
     const key = it => vscore(it.id) - (it.f && it.f.own && !S.vocab[it.id] ? 0.5 : 0);
     const pool = shuffled(items).sort((a, b) => key(a) - key(b));
     let got = 0;
@@ -1599,7 +1431,7 @@ function buildRound(spec){
   });
   return round;
 }
-/* Antwort vergleichen: Groß/Klein, Artikel, „to", Bindestriche und Satzzeichen zählen nicht */
+/* Begriff vergleichen: Groß/Klein, Artikel, „to", Bindestriche und Satzzeichen zählen nicht */
 function norm(t){
   return String(t).toLowerCase().replace(/[-‐–]/g, " ").replace(/[^a-z' ]/g, " ")
     .replace(/\s+/g, " ").trim().replace(/^(a|an|the|to) /, "");
@@ -1607,13 +1439,21 @@ function norm(t){
 function accepts(it, answer){
   const a = norm(answer);
   if(!a) return false;
-  if(it.kind === "wf") return it.x.a.some(x => norm(x) === a);   // hier zählt die genaue Form
   const sg = x => x.replace(/s$/, "");                            // Einzahl oder Mehrzahl ist beim Begriff egal
   return [it.v.w].concat(it.v.alt || []).some(x => sg(norm(x)) === sg(a));
 }
+/* Lückenantwort vergleichen: hier zählt die genaue Form, nur Kurzformen sind egal */
+function normGap(t){
+  return String(t).toLowerCase().replace(/[’`]/g, "'")
+    .replace(/\bwon't\b/g, "will not").replace(/\bcan't\b/g, "can not").replace(/\bcannot\b/g, "can not")
+    .replace(/n't\b/g, " not").replace(/'ve\b/g, " have").replace(/'ll\b/g, " will").replace(/'re\b/g, " are").replace(/\bi'm\b/g, "i am")
+    .replace(/[^a-z' -]/g, " ").replace(/\s+/g, " ").trim();
+}
+function gapAccepts(gap, answer){
+  const a = normGap(answer);
+  return !!a && gap.a.some(x => normGap(x) === a);
+}
 function vocabLabel(it){
-  if(it.kind === "wf") return it.x.b.toUpperCase() + " → " + it.x.a[0];
-  if(it.kind === "tr") return it.t.en;
   if(it.kind === "fs") return it.f.en;
   return it.v.w + " — " + it.v.de;
 }
@@ -1635,6 +1475,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const words = t => (t.trim().match(/[\p{L}\p{N}'’-]+/gu) || []).length;
 function mmss(sec){ const m = Math.floor(sec/60), s = sec%60; return m + ":" + String(s).padStart(2,"0"); }
+const top0 = () => window.scrollTo({top:0, behavior:"instant"});
+const clean = tok => tok.toLowerCase().replace(/[’]/g, "'").replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, "");
 
 let toastT = null;
 function toast(msg){
@@ -1661,19 +1503,11 @@ function fallback(text, done){
   if(ok) done(); else showManualCopy(text);
 }
 function showManualCopy(text){
-  view = "manual"; manualText = text; render();
+  manualFrom = view; view = "manual"; manualText = text; render();
 }
-let manualText = "";
+let manualText = "", manualFrom = "home";
 
-/* Satz aus Tokens + Korrektur zusammensetzen */
-function corrected(item){
-  if(item.full) return item.full;
-  const t = item.s.split(" ").slice();
-  if(item.fix === "") t.splice(item.i, 1); else t[item.i] = item.fix;
-  return t.join(" ");
-}
-
-/* Prompt für den Claude-Check */
+/* Prompt für den Claude-Check der Definitionen */
 function defLines(defs){
   return [
     "Diese Begriffe habe ich auf Englisch definiert (Klausurteil „Definitions“, ein einzelnes Synonym zählt dort nicht):",
@@ -1681,32 +1515,6 @@ function defLines(defs){
   ].concat(defs.map(d => d.w + ": " + d.x.trim())).concat(["---"]);
 }
 const DEF_ASK = "DEFINITIONEN — je Begriff eine Zeile: trifft meine Definition den Kern (ja / halb / nein), mein Satz korrigiert, in max. 10 Wörtern warum.";
-
-function claudePrompt(u, prompt, text, defs){
-  const hasDefs = defs && defs.length;
-  return [
-    "Du bist mein Englisch-Trainer. Ich bin Deutscher, Level B1–B2, und bereite mich auf eine Business-English-Prüfung (M3W) vor.",
-    "",
-    "Thema heute: " + u.t,
-    "Aufgabe: " + prompt,
-    "",
-    "Mein Text:",
-    "---",
-    text.trim(),
-    "---",
-    ""
-  ].concat(hasDefs ? defLines(defs).concat([""]) : []).concat([
-    "Antworte auf Deutsch, genau in diesen " + (hasDefs ? "fünf" : "vier") + " Punkten, kurz:",
-    "1) KORRIGIERT — mein Text sauber korrigiert.",
-    "2) DIE 3 WICHTIGSTEN FEHLER — je eine Zeile: falsch → richtig, dahinter in max. 10 Wörtern warum.",
-    "3) KLINGT UNENGLISCH — eine Stelle, die grammatisch okay ist, aber kein Muttersprachler so sagen würde, plus bessere Version.",
-    "4) MORGEN ACHTEN AUF — die eine Regel, die mir am meisten bringt."
-  ]).concat(hasDefs ? ["5) " + DEF_ASK] : []).concat([
-    "",
-    "Kein Lob, keine Einleitung, keine Zusammenfassung."
-  ]).join("\n");
-}
-/* Nur Definitionen, ohne Schreibtext */
 function defsPrompt(defs){
   return [
     "Du bist mein Englisch-Trainer. Ich bin Deutscher, Level B1–B2, und bereite mich auf eine Business-English-Prüfung (M3W) vor.",
@@ -1720,62 +1528,186 @@ function defsPrompt(defs){
     "Kein Lob, keine Einleitung, keine Zusammenfassung."
   ]).join("\n");
 }
+/* alte Texte aus dem früheren Schreibteil */
+function claudePrompt(topic, prompt, text){
+  return [
+    "Du bist mein Englisch-Trainer. Ich bin Deutscher, Level B1–B2, und bereite mich auf eine Business-English-Prüfung (M3W) vor.",
+    "", "Thema: " + topic, "Aufgabe: " + prompt, "", "Mein Text:", "---", text.trim(), "---", "",
+    "Antworte auf Deutsch, kurz: 1) KORRIGIERT 2) DIE 3 WICHTIGSTEN FEHLER mit Grund 3) MORGEN ACHTEN AUF.",
+    "", "Kein Lob, keine Einleitung, keine Zusammenfassung."
+  ].join("\n");
+}
+
+/* ============================================================
+   BEGRÜNDUNG — aus den Regeln oben zusammengesetzt
+   ============================================================ */
+function explain(tx, g){
+  const sig = g.sig && g.sig.length ? `Signal <b>${esc(g.sig[0])}</b>: ` : "";
+  const out = [];
+  if(tx.type === "wf"){
+    out.push(`<b>${POS_NAME[g.pos]}</b> — ${sig}${SC_RULE[g.sc] || ""}`);
+    if(g.sub) out.push(SUB_RULE[g.sub] + (g.sub === "neg" && g.ns ? ` Hier: <b>${esc(g.ns)}</b>.` : ""));
+  } else if(tx.type === "gram"){
+    out.push(`${sig}<b>${TENSE_NAME[g.t]}${g.p ? ", Passiv" : ""}</b>. ${TENSE_RULE[g.t]}`);
+    if(g.p) out.push(PASSIVE_RULE);
+  } else if(tx.type === "box"){
+    out.push(`<b>${esc(g.de)}</b> = <b>${esc(g.a[0])}</b>.`);
+    out.push(`<b>${POS_NAME[g.pos]}</b> — ${sig}${SC_RULE[g.sc] || ""}`);
+  } else if(tx.type === "prep"){
+    out.push(CAT_RULE[g.c]);
+  }
+  if(g.x) out.push(g.x);
+  return out.map(p => `<p>${p}</p>`).join("");
+}
 
 /* ============================================================
    SESSION
+   Eine Runde besteht aus Teilen: Lückentexte und Wortschatz.
    ============================================================ */
-const STEPS = [
-  {k:"rule",  label:"Regel"},
-  {k:"fix",   label:"Fehler"},
-  {k:"trans", label:"Übersetzen"},
-  {k:"focus", label:"Sätze"},
-  {k:"vocab", label:"Wörter"},
-  {k:"write", label:"Schreiben"}
-];
-const DAILY_FOCUS = () => FOCUS.active.map(m => ["fs", 1, m]);
-const DAILY_VOCAB = [["def",1],["find",1],["wf",1]];
-const MIX_ROUND   = [["def",2],["find",2],["wf",2],["tr",2]];
-
-function startSession(mode, unitIdx){
-  const idx = (typeof unitIdx === "number" ? unitIdx : pickNext()) % UNITS.length;
-  ses = {
-    mode, idx, u: UNITS[idx],
-    step: mode === "short" ? "write" : "rule",
-    fi:0, ti:0, fixOk:0, trOk:0,
-    sel:null, shown:false,
-    vq: mode === "full" ? buildRound(DAILY_FOCUS().concat(DAILY_VOCAB)) : [], vi:0, vres:[], defs:[],
-    text:"", t0:Date.now(), wt0:null
-  };
+function begin(mode, parts, title){
+  ses = {mode, parts, pi:0, title, t0:Date.now(),
+         vq:[], vi:0, vres:[], defs:[], answer:"", shown:false, vok:null,
+         gres:[], diagLog:[]};
+  enterPart();
   view = "session";
   startClock();
-  render();
+  render(); top0();
 }
-/* Runde ohne Grammatikthema: nur Wortschatz-Aufgaben. kind = eine Aufgabenart, sonst der Mix. */
+function startDaily(){
+  const parts = pickTypes(2).map(t => ({kind:"gap", tx: pickText(t)}));
+  parts.push({kind:"vocab", spec:[["def",2],["find",2]]});
+  begin("daily", parts, "Tagesrunde");
+}
+function startGap(type){
+  begin("gap", [{kind:"gap", tx: pickText(type)}], GTYPE[type].label);
+}
 function startVocab(kind){
-  ses = {
-    mode:"vocab", idx:null, u:null, step:"vocab",
-    vq: buildRound(kind ? [[kind, 6]] : MIX_ROUND), vi:0, vres:[], defs:[],
-    vkind: kind || null,
-    sel:null, shown:false, answer:"",
-    text:"", t0:Date.now(), wt0:null
-  };
-  view = "session";
-  startClock();
+  begin("vocab", [{kind:"vocab", spec: [[kind, 6]]}], VKIND[kind].label);
+}
+const part = () => ses.parts[ses.pi];
+function enterPart(){
+  const p = part();
+  if(p.kind === "vocab"){ ses.vq = buildRound(p.spec); ses.vi = 0; ses.answer = ""; ses.shown = false; }
+  else { p.gi = 0; p.res = []; p.box = (p.tx.box ? shuffled(p.tx.box) : null); initGap(); }
+}
+function nextPart(){
+  if(ses.pi === ses.parts.length - 1) return finishSession();
+  ses.pi++; enterPart(); render(); top0();
+}
+
+/* --- Lücke --- */
+function stepsFor(type, g){
+  if(S.exam) return ["write"];
+  if(type === "wf")   return ["pos","sig","sub","write"];
+  if(type === "gram") return ["sig","tense","write"];
+  if(type === "box")  return ["pos","de","write"];
+  return ["cat","write"];
+}
+function initGap(){
+  const p = part(), g = p.tx.g[p.gi];
+  p.steps = stepsFor(p.tx.type, g);
+  p.si = 0; p.fb = null; p.trail = []; p.pick = {}; p.answer = ""; p.done = null;
+}
+const curGap = () => { const p = part(); return p.tx.g[p.gi]; };
+const curStep = () => { const p = part(); return p.steps[p.si]; };
+
+function diagRec(type, step, ok, chosen, right){
+  const t = S.diag[type] || (S.diag[type] = {});
+  const st = t[step] || (t[step] = {n:0, err:0, c:{}});
+  st.n++;
+  if(!ok){ st.err++; const k = chosen + ">" + right; st.c[k] = (st.c[k] || 0) + 1; }
+  ses.diagLog.push({type, step, ok});
+}
+/* richtige Lösung eines Diagnoseschritts */
+function rightOf(step, tx, g){
+  if(step === "pos")   return g.pos;
+  if(step === "sub")   return g.sub;
+  if(step === "tense") return g.t;
+  if(step === "voice") return g.p ? "p" : "a";
+  if(step === "de")    return g.de;
+  if(step === "cat")   return g.c;
+  return null;
+}
+function labelOf(step, val, g){
+  if(step === "pos") return POS_NAME[val];
+  if(step === "sub") return SUB_NAME[val];
+  if(step === "tense") return TENSE_NAME[val];
+  if(step === "voice") return val === "p" ? "Passiv" : "Aktiv";
+  if(step === "cat") return CAT_NAME[val].split(" — ")[0].split(" (")[0];
+  return val;
+}
+/* Antwort auf einen Diagnoseschritt */
+function answerStep(step, val){
+  const p = part(), g = curGap(), tx = p.tx;
+  let ok;
+  if(step === "sig"){
+    const c = val === "?" ? "?" : clean(val);
+    ok = g.sig.includes(c);
+    diagRec(tx.type, "sig", ok, c, g.sig[0]);
+    p.trail.push({ok, t: "Signal: " + g.sig[0] + (ok ? "" : c === "?" ? " (nicht gefunden)" : " (nicht " + c + ")")});
+  } else if(step === "tense"){
+    const okT = (g.tt || [g.t]).includes(val.t), okV = val.v === (g.p ? "p" : "a");
+    diagRec(tx.type, "tense", okT, val.t, g.t);
+    diagRec(tx.type, "voice", okV, val.v, g.p ? "p" : "a");
+    ok = okT && okV;
+    p.trail.push({ok: okT, t: TENSE_NAME[g.t] + (okT ? "" : " (nicht " + TENSE_NAME[val.t] + ")")});
+    p.trail.push({ok: okV, t: (g.p ? "Passiv" : "Aktiv") + (okV ? "" : " (nicht " + (val.v === "p" ? "Passiv" : "Aktiv") + ")")});
+  } else {
+    const right = rightOf(step, tx, g);
+    ok = val === right;
+    diagRec(tx.type, step, ok, val, right);
+    p.trail.push({ok, t: labelOf(step, right, g) + (ok ? "" : " (nicht " + (val === "?" ? "gewusst" : labelOf(step, val, g)) + ")")});
+  }
+  p.pick[step] = val;
+  if(ok){ advStep(); return; }
+  p.fb = {step};
   render();
 }
+function advStep(){
+  const p = part();
+  p.fb = null;
+  if(p.si < p.steps.length - 1) p.si++;
+  /* Feinfrage nur, wenn es eine gibt */
+  if(p.steps[p.si] === "sub" && !curGap().sub) p.si++;
+  render();
+}
+function answerWrite(val){
+  const p = part(), g = curGap(), tx = p.tx;
+  const ok = gapAccepts(g, val);
+  p.done = {ok, ans: val};
+  diagRec(tx.type, "write", ok, ok ? "" : val, g.a[0]);
+  p.res[p.gi] = {ok, ans: val};
+  render();
+}
+function nextGap(){
+  const p = part();
+  if(p.gi === p.tx.g.length - 1) return finishText();
+  p.gi++; initGap(); render();
+}
+function finishText(){
+  const p = part(), tx = p.tx;
+  const ok = p.res.filter(r => r && r.ok).length, total = tx.g.length;
+  const st = S.gt[tx.id] || {n:0, ok:0, total:0, d:""};
+  st.n++; st.ok = ok; st.total = total; st.d = today();
+  S.gt[tx.id] = st;
+  const ty = S.gtype[tx.type] || {n:0, d:""};
+  ty.n++; ty.d = today(); S.gtype[tx.type] = ty;
+  S.stats.gapN += total; S.stats.gapOk += ok;
+  ses.gres.push({tx, ok, total, res: p.res.slice()});
+  save();
+  nextPart();
+}
+
+/* --- Wortschatz --- */
 const vocOkCount = () => ses.vres.filter(r => r.ok).length;
 function advVocab(ok){
   const it = ses.vq[ses.vi];
   if(it.kind === "def" && (ses.answer || "").trim()) ses.defs.push({w: it.v.w, x: ses.answer});
   ses.vres.push({id: it.id, kind: it.kind, ok: !!ok, label: vocabLabel(it)});
   ses.answer = ""; ses.shown = false; ses.vok = null;
-  if(ses.vi === ses.vq.length - 1){
-    if(ses.mode === "vocab") finishSession(); else nextStep();
-  } else {
-    ses.vi++;
-    if(ses.step === "focus" && ses.vq[ses.vi].kind !== "fs") ses.step = "vocab";
-    render(); window.scrollTo({top:0, behavior:"instant"});
-  }
+  if(ses.vi === ses.vq.length - 1) return nextPart();
+  ses.vi++;
+  render(); top0();
 }
 function commitVocab(){
   ses.vres.forEach(r => {
@@ -1796,62 +1728,17 @@ function startClock(){
 }
 function stopClock(){ if(tick){ clearInterval(tick); tick = null; } }
 
-function nextStep(){
-  const order = ["rule","fix","trans","focus","vocab","write"];
-  let i = order.indexOf(ses.step) + 1;
-  const hasFs = ses.vq.length && ses.vq[0].kind === "fs";
-  if(order[i] === "focus" && !hasFs) i++;
-  if(order[i] === "vocab" && (!ses.vq.length || hasFs && ses.vq.every(it => it.kind === "fs"))) i++;
-  ses.step = order[i];
-  ses.sel = null; ses.shown = false; ses.answer = "";
-  if(ses.step === "write") ses.wt0 = Date.now();
-  render();
-  window.scrollTo({top:0, behavior:"instant"});
-}
-
 function finishSession(){
   const secs = Math.floor((Date.now() - ses.t0)/1000);
-  const w = words(ses.text);
-  const d = today();
-
   commitVocab();
-  if(ses.mode === "vocab"){
-    S.stats.seconds += secs;
-    S.stats.vocRounds += 1;
-    save();
-    ses.secs = secs; ses.wcount = 0;
-    stopClock();
-    view = "done";
-    render();
-    window.scrollTo({top:0, behavior:"instant"});
-    return;
-  }
-
-  S.stats.words += w;
   S.stats.seconds += secs;
-  S.stats.rounds += 1;
-
-  const t = topicStat(ses.idx);
-  t.n += 1;
-  if(ses.mode !== "short"){
-    t.ok += ses.fixOk + ses.trOk;
-    t.total += ses.u.fix.length + ses.u.tr.length;
-    S.stats.fixOk += ses.fixOk; S.stats.fixN += ses.u.fix.length;
-    S.stats.trOk  += ses.trOk;  S.stats.trN  += ses.u.tr.length;
-  }
-  S.topics[ses.u.t] = t;
-
-  if(w > 0){
-    S.texts.unshift({d, u:ses.u.t, p:ses.u.wr.p, x:ses.text.trim(), w});
-    if(S.texts.length > 400) S.texts.length = 400;
-  }
+  if(ses.gres.length) S.stats.gapRounds += 1;
+  if(ses.vres.length) S.stats.vocRounds += 1;
   save();
-
-  ses.secs = secs; ses.wcount = w;
+  ses.secs = secs;
   stopClock();
   view = "done";
-  render();
-  window.scrollTo({top:0, behavior:"instant"});
+  render(); top0();
 }
 
 /* ============================================================
@@ -1866,26 +1753,24 @@ function render(){
 
   const inSession = (view === "session" || view === "done") && ses;
   tag.hidden = !inSession;
-  const vocabOnly = inSession && ses.mode === "vocab";
-  const sesTitle = !inSession ? "" : vocabOnly ? (ses.vkind ? VKIND[ses.vkind].label : "Klausur-Mix") : ses.u.t;
-  if(inSession) tag.textContent = vocabOnly ? "Wortschatz" : areaOf(ses.idx);
+  if(inSession) tag.textContent = S.exam ? "Klausurmodus" : ses.mode === "daily" ? "Tagesrunde" : "Übung";
 
   if(view === "home")        { title.textContent = "Daily English"; renderHome(main, dock); }
-  else if(view === "session"){ title.textContent = sesTitle; renderRail(rail); renderSession(main, dock); }
-  else if(view === "done")   { title.textContent = sesTitle; renderDone(main, dock); }
-  else if(view === "topics") { title.textContent = "Themen"; renderTopics(main, dock); }
-  else if(view === "archive"){ title.textContent = "Meine Texte"; renderArchive(main, dock); }
+  else if(view === "session"){ title.textContent = ses.title; renderRail(rail); renderSession(main, dock); }
+  else if(view === "done")   { title.textContent = ses.title; renderDone(main, dock); }
+  else if(view === "topics") { title.textContent = "Übungen"; renderTopics(main, dock); }
+  else if(view === "fehler") { title.textContent = "Fehlerbild"; renderFehler(main, dock); }
+  else if(view === "archive"){ title.textContent = "Alte Texte"; renderArchive(main, dock); }
   else if(view === "backup") { title.textContent = "Sicherung"; renderBackup(main, dock); }
   else if(view === "manual") { title.textContent = "Zum Kopieren"; renderManual(main, dock); }
 }
 
 function renderRail(rail){
-  if(ses.mode !== "full") return;
+  if(ses.parts.length < 2) return;
   rail.hidden = false;
-  const cur = STEPS.findIndex(s => s.k === ses.step);
-  rail.innerHTML = STEPS.map((s,i) =>
-    `<div class="seg ${i < cur ? "done" : ""} ${i === cur ? "now" : ""}">
-       <div class="seg-bar"></div><span class="seg-label">${s.label}</span>
+  rail.innerHTML = ses.parts.map((p, i) =>
+    `<div class="seg ${i < ses.pi ? "done" : ""} ${i === ses.pi ? "now" : ""}">
+       <div class="seg-bar"></div><span class="seg-label">${p.kind === "gap" ? GTYPE[p.tx.type].short : "Wörter"}</span>
      </div>`).join("");
 }
 
@@ -1896,202 +1781,253 @@ function btn(label, cls, fn){
   b.addEventListener("click", fn);
   return b;
 }
+function rowlink(title, sub, fn, right){
+  const b = document.createElement("button");
+  b.className = "rowlink";
+  b.innerHTML = `<span>${esc(title)}<span class="sub">${esc(sub)}</span></span>` + (right || `<span class="chev" aria-hidden="true">›</span>`);
+  b.addEventListener("click", fn);
+  return b;
+}
+function el(tag, cls, html){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(html !== undefined) e.innerHTML = html;
+  return e;
+}
 
 /* ---------- HOME ---------- */
 function renderHome(main, dock){
-  const idx = pickNext();
-  const u = UNITS[idx];
-
-  const hero = document.createElement("div");
-  hero.className = "hero";
-  hero.innerHTML = `
+  const types = pickTypes(2);
+  const d = daysToExam();
+  const hero = el("div", "hero", `
     <div class="stack tight">
-      <span class="label accent">${esc(blockOf(idx).name)}</span>
-      <h1>${esc(u.t)}</h1>
-      <p class="muted">${esc(u.g)}</p>
+      <span class="label accent">Tagesrunde · etwa 15 Minuten</span>
+      <h1>${types.map(t => esc(GTYPE[t].label)).join(" + ")}</h1>
+      <p class="muted">Zwei Lückentexte im Klausurformat, danach zwei Begriffe definieren und zwei Begriffe finden.</p>
     </div>
-    <p class="small">Regel ansehen · Fehler finden · übersetzen · drei Fokussätze aus dem Writing-Drill · drei Wortschatz-Aufgaben · selbst schreiben. Die App sucht das Thema aus — du drückst nur Start.</p>`;
+    <p class="small">${S.exam
+      ? "<b>Klausurmodus ist an:</b> nur schreiben, ohne Begründungsschritte."
+      : "Bei jeder Lücke begründest du erst, was hingehört — Wortart, Signal, Zeitform —, dann schreibst du. Liegst du falsch, siehst du sofort, woran du es erkannt hättest."}</p>`);
   main.appendChild(hero);
 
-  const links = document.createElement("div");
-  links.className = "stack tight";
-  links.appendChild(rowlink("Klausur-Mix", "5 Minuten: definieren, Begriff finden, Wortbildung, übersetzen", () => startVocab()));
-  links.appendChild(rowlink("Nur schreiben", "3 Minuten, direkt zum Schreibteil", () => startSession("short")));
-  links.appendChild(rowlink("Themen", "Lieber selbst eins aussuchen", () => { view = "topics"; render(); }));
-  links.appendChild(rowlink("Meine Texte", S.texts.length ? S.texts.length + (S.texts.length === 1 ? " Text gespeichert" : " Texte gespeichert") : "noch nichts geschrieben", () => { view = "archive"; render(); }));
+  const links = el("div", "stack tight");
+  links.appendChild(rowlink("Klausurmodus", S.exam ? "An: ohne Begründung, nur schreiben" : "Aus: mit Begründung bei jeder Lücke. Ab Januar einschalten",
+    () => { S.exam = !S.exam; save(); render(); }, `<span class="toggle ${S.exam ? "on" : ""}" aria-hidden="true"></span>`));
+  links.appendChild(rowlink("Übungen", "Jede Aufgabenart einzeln starten", () => { view = "topics"; render(); }));
+  links.appendChild(rowlink("Fehlerbild", "Woran es bei dir hängt — pro Schritt", () => { view = "fehler"; render(); }));
   main.appendChild(links);
 
-  if(S.stats.rounds > 0 || S.stats.vocN > 0){
-    const parts = [];
-    if(S.stats.rounds) parts.push(S.stats.rounds + (S.stats.rounds === 1 ? " Runde" : " Runden") + " · " + S.stats.words + " Wörter geschrieben");
-    if(S.stats.vocN) parts.push("Wortschatz " + Math.round(S.stats.vocOk / S.stats.vocN * 100) + " % richtig");
-    const sum = document.createElement("p");
-    sum.className = "small";
+  const parts = [];
+  if(d > 0) parts.push("Noch " + d + " Tage bis zur Klausur");
+  if(S.stats.gapN) parts.push("Lücken " + Math.round(S.stats.gapOk / S.stats.gapN * 100) + " % richtig");
+  if(S.stats.vocN) parts.push("Wortschatz " + Math.round(S.stats.vocOk / S.stats.vocN * 100) + " %");
+  if(parts.length){
+    const sum = el("p", "small");
     sum.style.textAlign = "center";
     sum.textContent = parts.join(" · ");
     main.appendChild(sum);
   }
 
-  dock.appendChild(btn("Start — 15 Minuten", "primary", () => startSession("full")));
-}
-
-function rowlink(title, sub, fn){
-  const b = document.createElement("button");
-  b.className = "rowlink";
-  b.innerHTML = `<span>${esc(title)}<span class="sub">${esc(sub)}</span></span><span class="chev" aria-hidden="true">›</span>`;
-  b.addEventListener("click", fn);
-  return b;
+  dock.appendChild(btn("Start — 15 Minuten", "primary", startDaily));
 }
 
 /* ---------- SESSION ---------- */
 function renderSession(main, dock){
-  if(ses.step === "rule")  return renderRule(main, dock);
-  if(ses.step === "fix")   return renderFix(main, dock);
-  if(ses.step === "trans") return renderTrans(main, dock);
-  if(ses.step === "vocab" || ses.step === "focus") return renderVocab(main, dock);
-  if(ses.step === "write") return renderWrite(main, dock);
+  if(part().kind === "gap") return renderGap(main, dock);
+  return renderVocab(main, dock);
 }
 
-function renderRule(main, dock){
-  const u = ses.u;
-  const c = document.createElement("div");
-  c.className = "card raised stack";
-  c.innerHTML = `
-    <span class="label accent">Regel</span>
-    <h2>${esc(u.t)}</h2>
-    <p class="muted">${esc(u.g)}</p>`;
-  main.appendChild(c);
-
-  const ex = document.createElement("div");
-  ex.className = "card marked stack tight";
-  ex.innerHTML = `<span class="label">So sieht's aus</span>` +
-    u.ex.map(e => `<p class="en">${esc(e)}</p>`).join("");
-  main.appendChild(ex);
-
-  const t = document.createElement("div");
-  t.className = "trap";
-  t.innerHTML = `<span class="label wrong">Typischer Deutsch-Fehler</span>${u.err}`;
-  main.appendChild(t);
-
-  dock.appendChild(btn("Verstanden — weiter", "primary", nextStep));
-}
-
-function renderFix(main, dock){
-  const u = ses.u, it = u.fix[ses.fi];
-
-  const head = document.createElement("div");
-  head.className = "stack tight";
-  head.innerHTML = `<span class="label accent">Fehler finden · ${ses.fi + 1} von ${u.fix.length}</span>
-    <p class="muted">Tipp auf das Wort, das falsch ist.</p>`;
-  main.appendChild(head);
-
-  const card = document.createElement("div");
-  card.className = "card marked";
-  const box = document.createElement("div");
-  box.className = "words";
-  it.s.split(" ").forEach((tok, i) => {
-    const b = document.createElement("button");
-    b.className = "w";
-    b.textContent = tok;
-    if(ses.shown){
-      b.classList.add("locked");
-      if(i === it.i){
-        b.classList.add("miss");
-        if(ses.sel === i) b.classList.add("found");
-      } else if(ses.sel === i) b.classList.add("picked");
-    } else if(ses.sel === i) b.classList.add("sel");
-    if(!ses.shown) b.addEventListener("click", () => { ses.sel = i; render(); });
-    box.appendChild(b);
-  });
-  card.appendChild(box);
-  main.appendChild(card);
-
-  if(ses.shown){
-    const hit = ses.sel === it.i;
-    const rev = document.createElement("div");
-    rev.className = "card stack tight";
-    rev.style.borderColor = hit ? "var(--right)" : "var(--line)";
-    rev.innerHTML = `
-      <span class="label ${hit ? "right" : "wrong"}">${hit ? "Richtig erkannt" : "Der Fehler saß hier"}</span>
-      <p class="en"><span class="strike">${esc(it.s.split(" ")[it.i])}</span> <span class="ins">${esc(
-        it.mv ? "steht an der falschen Stelle" : it.fix === "" ? "gehört gestrichen" : it.fix
-      )}</span></p>
-      <p class="en" style="margin-top:6px">${esc(corrected(it))}</p>
-      <p class="muted" style="margin-top:8px">${it.why}</p>`;
-    main.appendChild(rev);
-  }
-
-  if(!ses.shown){
-    const b = btn("Prüfen", "primary", () => {
-      ses.shown = true;
-      if(ses.sel === it.i) ses.fixOk++;
-      render();
+/* Text mit Lücken zeichnen. Im Signal-Schritt sind die Wörter des aktuellen Satzes antippbar. */
+function gapText(p, opts){
+  const tx = p.tx, wrap = el("p", "gtext");
+  const curGi = p.gi;
+  tx.s.forEach((sent, si) => {
+    const isCur = sent.includes("{" + curGi + "}");
+    const span = el("span", isCur ? "cur" : "");
+    const toks = sent.split(" ");
+    toks.forEach((tok, ti) => {
+      if(ti) span.appendChild(document.createTextNode(" "));
+      const m = tok.match(/^(.*)\{(\d+)\}(.*)$/);
+      if(m){
+        const n = +m[2], g = tx.g[n];
+        if(m[1]) span.appendChild(document.createTextNode(m[1]));
+        const r = p.res[n];
+        let s;
+        if(r){
+          s = el("span", "slot " + (r.ok ? "ok" : "bad"), r.ok ? esc(r.ans.trim()) : `<s>${esc(r.ans.trim())}</s>${esc(g.a[0])}`);
+        } else {
+          const hint = tx.type === "wf" ? g.b.toUpperCase() : tx.type === "gram" ? g.v : "";
+          s = el("span", "slot" + (n === curGi ? " now" : ""), (n + 1) + (hint ? " · " + esc(hint) : " ____"));
+        }
+        span.appendChild(s);
+        if(m[3]) span.appendChild(document.createTextNode(m[3]));
+        return;
+      }
+      if(isCur && opts.tap){
+        const b = el("button", "w");
+        b.textContent = tok;
+        b.addEventListener("click", () => answerStep("sig", tok));
+        span.appendChild(b);
+      } else if(isCur && opts.mark && opts.mark.includes(clean(tok))){
+        span.appendChild(el("span", "sigmark", esc(tok)));
+      } else span.appendChild(document.createTextNode(tok));
     });
-    b.disabled = ses.sel === null;
-    dock.appendChild(b);
-  } else {
-    const last = ses.fi === u.fix.length - 1;
-    dock.appendChild(btn(last ? "Weiter zum Übersetzen" : "Nächster Satz", "primary", () => {
-      if(last) nextStep();
-      else { ses.fi++; ses.sel = null; ses.shown = false; render(); window.scrollTo({top:0,behavior:"instant"}); }
-    }));
-  }
+    wrap.appendChild(span);
+    wrap.appendChild(document.createTextNode(" "));
+  });
+  return wrap;
 }
 
-function renderTrans(main, dock){
-  const u = ses.u, it = u.tr[ses.ti];
+function chipRow(opts, onPick, cls){
+  const row = el("div", "chips" + (cls ? " " + cls : ""));
+  opts.forEach(([v, label]) => {
+    const c = el("button", "chip");
+    c.textContent = label;
+    c.addEventListener("click", () => onPick(v));
+    row.appendChild(c);
+  });
+  return row;
+}
 
-  const head = document.createElement("div");
-  head.className = "stack tight";
-  head.innerHTML = `<span class="label accent">Übersetzen · ${ses.ti + 1} von ${u.tr.length}</span>
-    <p class="muted">Schreib den Satz auf Englisch. Nicht nachschlagen — raten ist Teil der Übung.</p>`;
+function renderGap(main, dock){
+  const p = part(), tx = p.tx, g = curGap(), step = curStep(), T = GTYPE[tx.type];
+  const nGaps = tx.g.length;
+
+  const head = el("div", "stack tight", `<span class="label accent">${esc(T.label)} · Lücke ${p.gi + 1} von ${nGaps}</span>
+    <h2>${esc(tx.title)}</h2>` + (p.gi === 0 && p.si === 0 && !p.fb && !p.done ? `<p class="muted">${esc(S.exam ? "Klausurmodus: Wort einsetzen, ohne Begründungsschritte." : T.how)}</p>` : ""));
   main.appendChild(head);
 
-  const card = document.createElement("div");
-  card.className = "card";
-  card.innerHTML = `<span class="label">Deutsch</span><p class="de" style="font-size:1.05rem;font-weight:600">${esc(it.de)}</p>`;
+  /* Kasten über dem Text: deutsche Wörter oder Präpositionen */
+  if(tx.type === "box"){
+    const used = new Set();
+    tx.g.forEach((gg, i) => { if(p.res[i]) used.add(gg.de); });
+    const bx = el("div", "card");
+    bx.innerHTML = `<span class="label">Kasten — mehr Wörter als Lücken</span><div class="boxrow">${p.box.map(w => `<span class="${used.has(w) ? "used" : ""}">${esc(w)}</span>`).join("")}</div>`;
+    main.appendChild(bx);
+  }
+
+  const card = el("div", "card marked");
+  const showMark = p.fb || p.done || (step !== "sig" && step !== "write" && p.steps.indexOf("sig") > -1 && p.si > p.steps.indexOf("sig"));
+  card.appendChild(gapText(p, {tap: step === "sig" && !p.fb, mark: (showMark && g.sig) ? g.sig : null}));
   main.appendChild(card);
 
-  const ta = document.createElement("textarea");
-  ta.rows = 3;
-  ta.placeholder = "Deine englische Version …";
-  ta.value = ses.answer || "";
-  ta.readOnly = ses.shown;
-  noAuto(ta);
-  ta.addEventListener("input", () => { ses.answer = ta.value; });
-  main.appendChild(ta);
+  if(p.trail.length){
+    main.appendChild(el("div", "trail", p.trail.map(t => `<span class="${t.ok ? "ok" : "no"}">${t.ok ? "✓" : "✗"} ${esc(t.t)}</span>`).join("")));
+  }
 
-  if(ses.shown){
-    const rev = document.createElement("div");
-    rev.className = "card marked stack tight";
-    rev.innerHTML = `<span class="label right">Musterlösung</span>
-      <p class="en">${esc(it.en)}</p>
-      <p class="muted" style="margin-top:8px">${it.tip}</p>`;
-    main.appendChild(rev);
+  /* --- Rückmeldung nach falscher Begründung --- */
+  if(p.fb){
+    const f = el("div", "trap why");
+    let lead;
+    const st = p.fb.step;
+    if(st === "sig") lead = `Das Signal ist <b>${esc(g.sig[0])}</b> (im Text markiert).`;
+    else if(st === "tense") lead = `Hier gehört <b>${TENSE_NAME[g.t]}, ${g.p ? "Passiv" : "Aktiv"}</b> hin.`;
+    else if(st === "de") lead = `Hier gehört <b>${esc(g.de)}</b> hin.`;
+    else lead = `Hier gehört <b>${esc(labelOf(st, rightOf(st, tx, g), g))}</b> hin.`;
+    f.innerHTML = `<span class="label wrong">Nicht ganz</span><p>${lead}</p>` + diagWhy(st, tx, g);
+    main.appendChild(f);
+    dock.appendChild(btn("Verstanden — weiter", "primary", advStep));
+    return;
+  }
 
-    const q = document.createElement("p");
-    q.className = "small";
-    q.style.textAlign = "center";
-    q.textContent = "Ehrlich sein — hattest du das?";
-    main.appendChild(q);
+  /* --- Lösung nach dem Schreiben --- */
+  if(p.done){
+    const ok = p.done.ok;
+    const r = el("div", "card stack tight why");
+    r.style.borderColor = ok ? "var(--right)" : "var(--line)";
+    r.innerHTML = `<span class="label ${ok ? "right" : "wrong"}">${ok ? "Richtig" : "Gesucht war"}</span>
+      <p class="en">${ok ? "" : `<span class="strike">${esc(p.done.ans.trim())}</span> `}<span class="ins">${esc(g.a[0])}</span>${g.a.length > 1 ? ` <span class="small">(auch: ${esc(g.a.slice(1).join(", "))})</span>` : ""}</p>` +
+      explain(tx, g);
+    main.appendChild(r);
+    dock.appendChild(btn(p.gi === nGaps - 1 ? "Text fertig" : "Nächste Lücke", "primary", nextGap));
+    return;
+  }
 
-    dock.appendChild(btn("Daneben", "no", () => advTrans(false)));
-    dock.appendChild(btn("Hatte ich", "ok", () => advTrans(true)));
-  } else {
-    dock.appendChild(btn("Lösung zeigen", "primary", () => {
-      ses.shown = true; render();
-    }));
+  /* --- aktueller Schritt --- */
+  const box = el("div", "stack tight");
+  const ask = q => box.appendChild(el("p", "ask", q));
+  if(step === "pos"){
+    ask(tx.type === "box" ? "Welche Wortart fehlt in Lücke " + (p.gi + 1) + "?" : "Welche Wortart braucht Lücke " + (p.gi + 1) + "?");
+    box.appendChild(chipRow(POS_OPTS, v => answerStep("pos", v)));
+  } else if(step === "sig"){
+    ask(tx.type === "gram" ? "Welches Wort sagt dir die Zeit? Tipp es im Text an." : "Woran erkennst du das? Tipp im hervorgehobenen Satz auf das Signalwort.");
+  } else if(step === "sub"){
+    ask(SUB_Q[g.pos]);
+    box.appendChild(chipRow(SUB_OPTS[g.pos], v => answerStep("sub", v), g.pos === "v" ? "" : ""));
+  } else if(step === "tense"){
+    ask("Welche Zeitform — aktiv oder passiv?");
+    const pick = p.pick.tmp || (p.pick.tmp = {t:null, v:null});
+    const rowT = el("div", "chips");
+    TENSE_OPTS.forEach(([v, label]) => {
+      const c = el("button", "chip" + (pick.t === v ? " sel" : ""));
+      c.textContent = label;
+      c.addEventListener("click", () => { pick.t = v; render(); });
+      rowT.appendChild(c);
+    });
+    box.appendChild(rowT);
+    const rowV = el("div", "chips");
+    VOICE_OPTS.forEach(([v, label]) => {
+      const c = el("button", "chip" + (pick.v === v ? " sel" : ""));
+      c.textContent = label;
+      c.addEventListener("click", () => { pick.v = v; render(); });
+      rowV.appendChild(c);
+    });
+    box.appendChild(rowV);
+    const b = btn("Prüfen", "primary", () => { const v = {t: pick.t, v: pick.v}; delete p.pick.tmp; answerStep("tense", v); });
+    b.disabled = !(pick.t && pick.v);
+    dock.appendChild(b);
+  } else if(step === "de"){
+    ask("Welches deutsche Wort aus dem Kasten gehört in Lücke " + (p.gi + 1) + "?");
+    const used = new Set(); tx.g.forEach((gg, i) => { if(p.res[i]) used.add(gg.de); });
+    box.appendChild(chipRow(p.box.filter(w => !used.has(w)).map(w => [w, w]), v => answerStep("de", v)));
+  } else if(step === "cat"){
+    ask("Was beschreibt die Zahl oder Zeitangabe an Lücke " + (p.gi + 1) + "?");
+    box.appendChild(chipRow(CAT_OPTS, v => answerStep("cat", v), "col"));
+  } else if(step === "write"){
+    if(tx.type === "prep"){
+      ask("Welche Präposition?");
+      box.appendChild(chipRow(PREP_BOX.map(w => [w, w]), v => answerWrite(v), "en"));
+    } else {
+      ask(tx.type === "wf" ? "Schreib das Wort aus " + g.b.toUpperCase() + " in der passenden Form."
+        : tx.type === "gram" ? "Schreib die Verbform aus „" + g.v + "“."
+        : S.exam ? "Welches englische Wort gehört in Lücke " + (p.gi + 1) + "? (aus dem deutschen Kasten)"
+        : "Schreib „" + (p.pick.de || g.de) + "“ auf Englisch, passend zum Satz.");
+      const f = document.createElement("input");
+      f.type = "text"; f.className = "answer"; f.enterKeyHint = "done";
+      f.placeholder = "Deine Antwort …";
+      f.value = p.answer || "";
+      noAuto(f);
+      box.appendChild(f);
+      const b = btn("Prüfen", "primary", () => { if(f.value.trim()) answerWrite(f.value); });
+      b.disabled = !f.value.trim();
+      f.addEventListener("input", () => { p.answer = f.value; b.disabled = !f.value.trim(); });
+      f.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); if(f.value.trim()) answerWrite(f.value); } });
+      dock.appendChild(b);
+      setTimeout(() => { if(window.matchMedia("(pointer:fine)").matches) f.focus(); }, 0);
+    }
+  }
+  main.appendChild(box);
+
+  if(step !== "write" && step !== "tense"){
+    const idk = btn("Weiß nicht", "ghost", () => answerStep(step, step === "sig" ? "?" : "?"));
+    dock.appendChild(idk);
   }
 }
-function advTrans(ok){
-  if(ok) ses.trOk++;
-  const last = ses.ti === ses.u.tr.length - 1;
-  ses.answer = ""; ses.shown = false;
-  if(last) nextStep();
-  else { ses.ti++; render(); window.scrollTo({top:0,behavior:"instant"}); }
+
+/* Erklärung zum falsch beantworteten Diagnoseschritt */
+function diagWhy(step, tx, g){
+  const sig = g.sig && g.sig.length ? `Signal <b>${esc(g.sig[0])}</b>: ` : "";
+  if(step === "pos" || step === "sig"){
+    if(tx.type === "gram") return `<p>${TENSE_RULE[g.t]}</p>`;
+    return `<p>${sig}${SC_RULE[g.sc] || ""}</p>`;
+  }
+  if(step === "sub") return `<p>${SUB_RULE[g.sub]}${g.sub === "neg" && g.ns ? ` Hier: <b>${esc(g.ns)}</b>.` : ""}</p>`;
+  if(step === "tense") return `<p>${sig}${TENSE_RULE[g.t]}</p><p>${g.p ? PASSIVE_RULE : ACTIVE_RULE}</p>`;
+  if(step === "de") return `<p>${sig}${SC_RULE[g.sc] || ""}</p>`;
+  if(step === "cat") return `<p>${CAT_RULE[g.c]}</p>`;
+  return "";
 }
 
-/* Die Klausur ist auf Papier: Rechtschreibhilfe und Autokorrektur aus, soweit der Browser das zulässt */
 function noAuto(el){
   el.setAttribute("spellcheck", "false");
   el.setAttribute("autocorrect", "off");
@@ -2103,31 +2039,22 @@ function noAuto(el){
 function renderVocab(main, dock){
   const it = ses.vq[ses.vi];
   const lastItem = ses.vi === ses.vq.length - 1;
-  const nextLabel = !lastItem ? "Nächste Aufgabe" : ses.mode === "vocab" ? "Fertig" : "Weiter zum Schreiben";
-  /* Sätze und Wörter teilen sich eine Warteschlange, ses.step zeigt, in welchem Teil du bist */
+  const nextLabel = !lastItem ? "Nächste Aufgabe" : ses.pi === ses.parts.length - 1 ? "Fertig" : "Weiter";
 
-  const head = document.createElement("div");
-  head.className = "stack tight";
   const hint = {
     def:  "Schreib einen ganzen Satz auf Englisch. Ein einzelnes Synonym zählt in der Klausur nicht. Muster: Oberbegriff + that/who …",
-    find: "Welcher Begriff ist gemeint? Achte auf die Wortart.",
-    wf:   "Bilde aus dem Wort in Großbuchstaben das Wort, das in die Lücke passt. Erst die Wortart klären, dann schreiben.",
-    tr:   "Schreib den Satz auf Englisch. Überleg zuerst, welche Form verlangt ist: welcher Conditional, Relativsatz oder Passiv?",
-    fs:   ""
+    find: "Welcher Begriff ist gemeint? Achte auf die Wortart."
   }[it.kind];
   if(it.kind === "fs"){
-    const fsQ = ses.vq.filter(x => x.kind === "fs"), pat = FOCUS.patterns[it.f.m];
-    head.innerHTML = `<span class="label accent">Fokus Drill ${FOCUS.drill} · ${esc(pat.name)} · ${fsQ.indexOf(it) + 1} von ${fsQ.length}</span>
-      <p class="muted">Schreib den Satz auf Englisch. Fehlende Wörter auf Deutsch in Klammern. Vor dem Aufdecken einmal nur auf das Muster lesen: ${pat.check}</p>`;
+    const pat = FOCUS.patterns[it.f.m];
+    main.appendChild(el("div", "stack tight", `<span class="label accent">Fokus Drill ${FOCUS.drill} · ${esc(pat.name)} · ${ses.vi + 1} von ${ses.vq.length}</span>
+      <p class="muted">Schreib den Satz auf Englisch. Fehlende Wörter auf Deutsch in Klammern. Vor dem Aufdecken einmal nur auf das Muster lesen: ${pat.check}</p>`));
   } else {
-    const n = ses.vq.filter(x => x.kind !== "fs"), off = ses.vq.length - n.length;
-    head.innerHTML = `<span class="label accent">${esc(VKIND[it.kind].label)} · ${ses.vi - off + 1} von ${n.length}</span>
-      <p class="muted">${esc(hint)}</p>`;
+    main.appendChild(el("div", "stack tight", `<span class="label accent">${esc(VKIND[it.kind].label)} · ${ses.vi + 1} von ${ses.vq.length}</span>
+      <p class="muted">${esc(hint)}</p>`));
   }
-  main.appendChild(head);
 
-  const card = document.createElement("div");
-  card.className = "card";
+  const card = el("div", "card");
   if(it.kind === "def"){
     card.innerHTML = `<span class="label">Define in English</span>
       <p class="en big">${esc(it.v.pos === "verb" ? "to " + it.v.w : it.v.w)}</p>
@@ -2135,64 +2062,47 @@ function renderVocab(main, dock){
   } else if(it.kind === "find"){
     card.innerHTML = `<span class="label">Which term is defined? · ${esc(it.v.pos)}</span>
       <p class="en">${esc(it.v.d)}</p>`;
-  } else if(it.kind === "wf"){
-    const parts = it.x.s.split("___");
-    const mid = ses.shown ? `<span class="ins">${esc(it.x.a[0])}</span>` : `<span class="gap"></span>`;
-    card.innerHTML = `<span class="label">Word formation</span>
-      <p class="en">${esc(parts[0])}${mid}${esc(parts[1] || "")}</p>
-      <p class="small" style="margin-top:8px">Ausgangswort: <strong style="letter-spacing:.06em">${esc(it.x.b.toUpperCase())}</strong></p>`;
   } else {
-    card.innerHTML = `<span class="label">Deutsch</span><p class="de" style="font-size:1.05rem;font-weight:600">${esc(it.kind === "fs" ? it.f.de : it.t.de)}</p>`;
+    card.innerHTML = `<span class="label">Deutsch</span><p class="de" style="font-size:1.05rem;font-weight:600">${esc(it.f.de)}</p>`;
   }
   main.appendChild(card);
 
-  const long = it.kind === "def" || it.kind === "tr" || it.kind === "fs";
+  const long = it.kind === "def" || it.kind === "fs";
   const field = document.createElement(long ? "textarea" : "input");
   if(long){ field.rows = 3; } else { field.type = "text"; field.className = "answer"; field.enterKeyHint = "done"; }
-  field.placeholder = it.kind === "def" ? "A … is a … that …" : (it.kind === "tr" || it.kind === "fs") ? "Deine englische Version …" : "Deine Antwort …";
+  field.placeholder = it.kind === "def" ? "A … is a … that …" : it.kind === "fs" ? "Deine englische Version …" : "Deine Antwort …";
   field.value = ses.answer || "";
   field.readOnly = ses.shown;
   noAuto(field);
   main.appendChild(field);
 
-  /* --- selbst einschätzen: Definition und Übersetzung --- */
+  /* --- selbst einschätzen: Definition und Fokussatz --- */
   if(long){
     field.addEventListener("input", () => { ses.answer = field.value; });
     if(!ses.shown){
       dock.appendChild(btn("Lösung zeigen", "primary", () => { ses.shown = true; render(); }));
       return;
     }
-    const rev = document.createElement("div");
-    rev.className = "card marked stack tight";
-    rev.innerHTML = it.kind === "def"
+    const rev = el("div", "card marked stack tight", it.kind === "def"
       ? `<span class="label right">Musterdefinition</span>
          <p class="en">${esc(it.v.m)}</p>
          <p class="muted" style="margin-top:8px"><strong>Muss drin sein:</strong> ${it.v.k}</p>
          <p class="small">Deutsch: ${esc(it.v.de)}</p>`
-      : it.kind === "fs"
-      ? `<span class="label right">Musterlösung</span>
+      : `<span class="label right">Musterlösung</span>
          <p class="en">${esc(it.f.en)}</p>
          <p class="muted" style="margin-top:8px">${it.f.tip}</p>
-         <p class="small">${it.f.own ? "Dein Satz aus dem Drill · " : ""}Muster: ${esc(FOCUS.patterns[it.f.m].name)}</p>`
-      : `<span class="label right">Musterlösung</span>
-         <p class="en">${esc(it.t.en)}</p>
-         <p class="muted" style="margin-top:8px">${it.t.tip}</p>
-         <p class="small">Aus dem Thema: ${esc(it.unit)}</p>`;
+         <p class="small">${it.f.own ? "Dein Satz aus dem Drill · " : ""}Muster: ${esc(FOCUS.patterns[it.f.m].name)}</p>`);
     main.appendChild(rev);
-
-    const q = document.createElement("p");
-    q.className = "small";
+    const q = el("p", "small");
     q.style.textAlign = "center";
-    q.textContent = it.kind === "def" ? "Ehrlich sein — stand der Kern in deinem Satz?"
-      : it.kind === "fs" ? "Ehrlich sein — saß das Muster? Andere Fehler zählen hier nicht." : "Ehrlich sein — hattest du das?";
+    q.textContent = it.kind === "def" ? "Ehrlich sein — stand der Kern in deinem Satz?" : "Ehrlich sein — saß das Muster? Andere Fehler zählen hier nicht.";
     main.appendChild(q);
-
     dock.appendChild(btn("Daneben", "no", () => advVocab(false)));
     dock.appendChild(btn("Hatte ich", "ok", () => advVocab(true)));
     return;
   }
 
-  /* --- automatisch geprüft: Begriff finden und Wortbildung --- */
+  /* --- automatisch geprüft: Begriff finden --- */
   if(!ses.shown){
     const check = () => {
       if(!field.value.trim()) return;
@@ -2208,284 +2118,188 @@ function renderVocab(main, dock){
     return;
   }
   const hit = ses.vok;
-  const right = it.kind === "wf" ? it.x.a[0] : it.v.w;
-  const rev = document.createElement("div");
-  rev.className = "card stack tight";
+  const rev = el("div", "card stack tight", `<span class="label ${hit ? "right" : "wrong"}">${hit ? "Richtig" : "Gesucht war"}</span>
+    <p class="en">${hit ? "" : `<span class="strike">${esc(ses.answer.trim())}</span> `}<span class="ins">${esc(it.v.w)}</span></p>
+    <p class="muted" style="margin-top:8px">Deutsch: ${esc(it.v.de)}</p>`);
   rev.style.borderColor = hit ? "var(--right)" : "var(--line)";
-  rev.innerHTML = `<span class="label ${hit ? "right" : "wrong"}">${hit ? "Richtig" : "Gesucht war"}</span>
-    <p class="en">${hit ? "" : `<span class="strike">${esc(ses.answer.trim())}</span> `}<span class="ins">${esc(right)}</span></p>` +
-    (it.kind === "wf"
-      ? `<p class="muted" style="margin-top:8px">${it.x.why}</p>`
-      : `<p class="muted" style="margin-top:8px">Deutsch: ${esc(it.v.de)}</p>`);
   main.appendChild(rev);
   dock.appendChild(btn(nextLabel, "primary", () => advVocab(hit)));
 }
 
-function renderWrite(main, dock){
-  const u = ses.u;
-  const short = ses.mode === "short";
-  const target = short ? 35 : 70;
-  if(!ses.wt0) ses.wt0 = Date.now();
+/* ---------- DONE ---------- */
+function renderDone(main, dock){
+  const gOk = ses.gres.reduce((a, r) => a + r.ok, 0), gN = ses.gres.reduce((a, r) => a + r.total, 0);
+  const stats = [];
+  if(gN) stats.push(`<div class="stat hot"><b>${gOk}/${gN}</b><span>Lücken</span></div>`);
+  if(ses.vres.length) stats.push(`<div class="stat"><b>${vocOkCount()}/${ses.vres.length}</b><span>Wortschatz</span></div>`);
+  stats.push(`<div class="stat"><b>${mmss(ses.secs)}</b><span>Gebraucht</span></div>`);
+  main.appendChild(el("div", "hero", `<div class="stack tight"><span class="label accent">Geschafft</span><h1>${esc(ses.title)}</h1></div>
+    <div class="streakrow">${stats.join("")}</div>`));
 
-  const head = document.createElement("div");
-  head.className = "card raised stack tight";
-  head.innerHTML = `<span class="label accent">Selbst schreiben${short ? " · Kurzrunde" : ""}</span>
-    <h2>${esc(short ? u.wr.short : u.wr.p)}</h2>
-    <p class="muted">${short ? "Drei Sätze reichen. Fehler sind egal — Hauptsache, es steht da." : "Ungefähr " + target + " Wörter. Nicht schön machen, einfach schreiben."}</p>`;
-  main.appendChild(head);
-
-  const ph = document.createElement("details");
-  ph.className = "entry";
-  ph.open = true;
-  ph.innerHTML = `<summary><span class="etitle">Nützliche Wendungen</span><span class="edate">${u.wr.ph.length}</span></summary>
-    <div class="ebody"><ul class="phrases">${u.wr.ph.map((p,i) => `<li><em>${i+1}</em><span>${esc(p)}</span></li>`).join("")}</ul></div>`;
-  main.appendChild(ph);
-
-  const ta = document.createElement("textarea");
-  ta.rows = short ? 6 : 9;
-  ta.placeholder = "Write in English …";
-  ta.value = ses.text;
-  noAuto(ta);
-  main.appendChild(ta);
-
-  const row = document.createElement("div");
-  row.className = "meterrow";
-  row.innerHTML = `<div class="meter"><i style="width:0"></i></div><span class="count"><strong>0</strong> / ${target} Wörter</span>`;
-  main.appendChild(row);
-
-  const bar = row.querySelector("i"), cnt = row.querySelector("strong");
-  const upd = () => {
-    ses.text = ta.value;
-    const w = words(ta.value);
-    cnt.textContent = w;
-    bar.style.width = Math.min(100, (w / target) * 100) + "%";
-  };
-  ta.addEventListener("input", upd);
-  upd();
-
-  if(!short){
-    const ch = document.createElement("div");
-    ch.className = "card";
-    ch.innerHTML = `<span class="label">Bevor du abschickst — kurz drüberlesen</span>
-      <ul class="checks">${u.wr.ck.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`;
-    main.appendChild(ch);
+  /* Begründung dieser Runde: welcher Schritt am häufigsten danebenging */
+  const miss = {};
+  ses.diagLog.forEach(d => { if(!d.ok && d.step !== "write"){ const k = d.type + ":" + d.step; miss[k] = (miss[k] || 0) + 1; } });
+  const worst = Object.entries(miss).sort((a, b) => b[1] - a[1])[0];
+  if(worst){
+    const [type, step] = worst[0].split(":");
+    main.appendChild(el("div", "note", `<b>Am häufigsten danebengelegen:</b> ${esc(GTYPE[type].short)} · ${esc(stepLabel(type, step))} (${worst[1]}×). Genau darauf beim nächsten Text zuerst achten.`));
   }
 
-  dock.appendChild(btn("Fertig", "primary", () => { ses.text = ta.value; finishSession(); }));
-}
+  ses.gres.forEach(r => {
+    const c = el("div", "card stack tight");
+    c.innerHTML = `<span class="label">${esc(GTYPE[r.tx.type].label)} · ${esc(r.tx.title)} · ${r.ok}/${r.total}</span>
+      <ul class="results">${r.tx.g.map((g, i) => {
+        const x = r.res[i] || {ok:false, ans:""};
+        return `<li class="${x.ok ? "hit" : "miss"}"><b>${x.ok ? "✓" : "✗"}</b><span>${esc(g.a[0])}${x.ok ? "" : `<small>du: ${esc(x.ans.trim() || "—")}</small>`}</span></li>`;
+      }).join("")}</ul>`;
+    main.appendChild(c);
+  });
+  if(ses.vres.length){
+    main.appendChild(el("div", "card stack tight", `<span class="label">Wortschatz in dieser Runde</span>
+      <ul class="results">${ses.vres.map(r =>
+        `<li class="${r.ok ? "hit" : "miss"}"><b>${r.ok ? "✓" : "✗"}</b><span>${esc(r.label)}<small>${esc(VKIND[r.kind].label)}${r.ok ? "" : " · kommt beim nächsten Mal wieder"}</small></span></li>`
+      ).join("")}</ul>`));
+  }
 
-/* ---------- DONE ---------- */
-function resultList(){
-  const c = document.createElement("div");
-  c.className = "card stack tight";
-  c.innerHTML = `<span class="label">${ses.vres.some(r => r.kind === "fs") ? "Sätze und Wortschatz" : "Wortschatz"} in dieser Runde</span>
-    <ul class="results">${ses.vres.map(r =>
-      `<li class="${r.ok ? "hit" : "miss"}"><b>${r.ok ? "✓" : "✗"}</b><span>${esc(r.label)}<small>${esc(VKIND[r.kind].label)}${r.ok ? "" : " · kommt beim nächsten Mal wieder"}</small></span></li>`
-    ).join("")}</ul>`;
-  return c;
-}
-function defsNote(){
-  const n = document.createElement("div");
-  n.className = "note";
-  n.innerHTML = `<b>Definitionen prüfen lassen:</b> Der Knopf unten kopiert deine Definitionen mit einer fertigen Anweisung. In Claude einfügen — du siehst, ob der Kern getroffen ist und wo die Sprache hakt.`;
-  return n;
-}
-
-function renderDoneVocab(main, dock){
-  const hero = document.createElement("div");
-  hero.className = "hero";
-  hero.innerHTML = `
-    <div class="stack tight">
-      <span class="label accent">Geschafft</span>
-      <h1>${esc(ses.vkind ? VKIND[ses.vkind].label : "Klausur-Mix")}</h1>
-    </div>
-    <div class="streakrow">
-      <div class="stat hot"><b>${vocOkCount()}/${ses.vres.length}</b><span>Richtig</span></div>
-      <div class="stat"><b>${mmss(ses.secs)}</b><span>Gebraucht</span></div>
-    </div>`;
-  main.appendChild(hero);
-  main.appendChild(resultList());
-
-  const home = () => { ses = null; view = "home"; render(); window.scrollTo({top:0,behavior:"instant"}); };
+  const home = () => { ses = null; view = "home"; render(); top0(); };
   if(ses.defs.length){
-    main.appendChild(defsNote());
-    dock.appendChild(btn("Für Claude kopieren", "primary", () => copy(defsPrompt(ses.defs), "Kopiert — in Claude einfügen")));
+    main.appendChild(el("div", "note", `<b>Definitionen prüfen lassen:</b> Der Knopf unten kopiert deine Definitionen mit einer fertigen Anweisung. In Claude einfügen — du siehst, ob der Kern getroffen ist und wo die Sprache hakt.`));
+    dock.appendChild(btn("Definitionen für Claude kopieren", "primary", () => copy(defsPrompt(ses.defs), "Kopiert — in Claude einfügen")));
     const b = btn("Fertig", "ghost", home);
     b.style.flex = "0 0 auto";
     dock.appendChild(b);
   } else dock.appendChild(btn("Zum Start", "primary", home));
 }
-
-function renderDone(main, dock){
-  if(ses.mode === "vocab") return renderDoneVocab(main, dock);
-  const u = ses.u, short = ses.mode === "short";
-
-  const hero = document.createElement("div");
-  hero.className = "hero";
-  hero.innerHTML = `
-    <div class="stack tight">
-      <span class="label accent">Geschafft</span>
-      <h1>${esc(u.t)}</h1>
-    </div>
-    <div class="streakrow">
-      ${short ? "" : `<div class="stat hot"><b>${ses.fixOk + ses.trOk}/${u.fix.length + u.tr.length}</b><span>Richtig</span></div>`}
-      <div class="stat"><b>${ses.wcount}</b><span>Wörter</span></div>
-      <div class="stat"><b>${mmss(ses.secs)}</b><span>Gebraucht</span></div>
-    </div>
-    ${short ? "" : `<p class="muted">Fehler gefunden: <strong>${ses.fixOk} von ${u.fix.length}</strong> · Übersetzt: <strong>${ses.trOk} von ${u.tr.length}</strong>${ses.vres.length ? ` · Wortschatz: <strong>${vocOkCount()} von ${ses.vres.length}</strong>` : ""}</p>`}`;
-  main.appendChild(hero);
-  if(ses.vres.length) main.appendChild(resultList());
-
-  if(ses.wcount === 0 && ses.defs.length){
-    main.appendChild(defsNote());
-    dock.appendChild(btn("Für Claude kopieren", "primary", () => copy(defsPrompt(ses.defs), "Kopiert — in Claude einfügen")));
-  }
-  const canCopy = ses.wcount > 0 || ses.defs.length > 0;
-
-  if(ses.wcount > 0){
-    const c = document.createElement("div");
-    c.className = "card marked stack tight";
-    c.innerHTML = `<span class="label">Dein Text</span>
-      <p class="en" style="white-space:pre-wrap">${esc(ses.text.trim())}</p>`;
-    main.appendChild(c);
-
-    const n = document.createElement("div");
-    n.className = "note";
-    n.innerHTML = `<b>Korrektur holen:</b> Der Knopf unten kopiert deinen Text${ses.defs.length ? " und deine Definition" : ""} zusammen mit einer fertigen Anweisung. In die Claude-App einfügen, abschicken — du bekommst Korrektur, die drei wichtigsten Fehler und eine Regel für morgen. Dauert eine Minute.`;
-    main.appendChild(n);
-
-    dock.appendChild(btn("Für Claude kopieren", "primary", () => {
-      copy(claudePrompt(u, short ? u.wr.short : u.wr.p, ses.text, ses.defs), "Kopiert — in Claude einfügen");
-    }));
-  }
-  const b = btn(canCopy ? "Fertig" : "Zum Start", canCopy ? "ghost" : "primary", () => {
-    ses = null; view = "home"; render(); window.scrollTo({top:0,behavior:"instant"});
-  });
-  if(canCopy) b.style.flex = "0 0 auto";
-  dock.appendChild(b);
+function stepLabel(type, step){
+  if(step === "sub" && type === "wf") return SUB_STEP_NAME.wf;
+  return STEP_NAME[step] ? STEP_NAME[step].replace(" erkannt", "").replace(" gefunden", "").replace(" gewählt", "").replace(" zugeordnet", "") : step;
 }
 
-/* ---------- TOPICS ---------- */
+/* ---------- ÜBUNGEN ---------- */
+function strPill(pct){
+  const cls = pct === null ? "" : pct >= 80 ? "good" : pct >= 55 ? "mid" : "low";
+  return `<span class="str ${cls}">${pct === null ? "neu" : pct + "%"}</span>`;
+}
 function renderTopics(main, dock){
-  const next = pickNext();
-
-  const intro = document.createElement("p");
-  intro.className = "small";
-  intro.textContent = "Tipp auf ein Thema, um direkt damit anzufangen. Die Zahl zeigt, wie gut es bisher sitzt.";
+  const intro = el("p", "small", "Tipp auf eine Aufgabenart, um einen Text davon zu starten. Die Zahl zeigt, wie viele Lücken beim letzten Mal saßen.");
   main.appendChild(intro);
 
-  const wrap = document.createElement("div");
-  wrap.className = "topics";
-
-  BLOCKS.forEach(bl => {
-    const h = document.createElement("div");
-    h.className = "blockhead";
-    h.textContent = bl.name;
-    wrap.appendChild(h);
-
-    for(let i = bl.from - 1; i <= bl.to - 1 && i < UNITS.length; i++){
-      const u = UNITS[i], s = strength(i);
-      const pct = s === null ? null : Math.round(s * 100);
-      const cls = pct === null ? "" : pct >= 80 ? "good" : pct >= 55 ? "mid" : "low";
-      const b = document.createElement("button");
-      b.className = "topic" + (i === next ? " cur" : "");
-      b.innerHTML = `<span class="tt">${esc(u.t)}<small>${esc(u.g.split(/[.!?]/)[0])}.</small></span>` +
-        `<span class="str ${cls}">${pct === null ? "neu" : pct + "%"}</span>`;
-      b.addEventListener("click", () => startSession("full", i));
-      wrap.appendChild(b);
-    }
+  const wrap = el("div", "topics");
+  wrap.appendChild(el("div", "blockhead", "Lückentexte im Klausurformat"));
+  Object.keys(GTYPE).forEach(type => {
+    const st = typeStat(type);
+    const b = el("button", "topic", `<span class="tt">${esc(GTYPE[type].label)}<small>${esc(GTYPE[type].sub)} · ${st.seen} von ${st.all} Texten gemacht</small></span>` + strPill(st.pct));
+    b.addEventListener("click", () => startGap(type));
+    wrap.appendChild(b);
   });
-  /* Wortschatz: eine Zeile je Aufgabenart, Tipp startet sechs Aufgaben dieser Art */
-  const vh = document.createElement("div");
-  vh.className = "blockhead";
-  vh.textContent = "Wortschatz & Klausurteile";
-  wrap.appendChild(vh);
+  wrap.appendChild(el("div", "blockhead", "Wortschatz"));
   const vsub = {
     def:  "Begriffe in einem ganzen Satz erklären",
     find: "Zur Definition den Begriff nennen",
-    wf:   "Aus dem Ausgangswort die passende Wortart bilden",
-    tr:   "Conditionals, Relativsätze und Passiv durcheinander",
-    fs:   "Fokus Drill " + FOCUS.drill + ": " + FOCUS.active.map(m => FOCUS.patterns[m].name).join(", ")
+    fs:   "Aus dem Writing-Drill (Fokus Drill " + FOCUS.drill + ": " + FOCUS.active.map(m => FOCUS.patterns[m].name).join(", ") + ")"
   };
   Object.keys(VKIND).forEach(kind => {
     const st = kindStat(kind);
-    const pct = st.n ? Math.round(st.ok / st.n * 100) : null;
-    const cls = pct === null ? "" : pct >= 80 ? "good" : pct >= 55 ? "mid" : "low";
-    const b = document.createElement("button");
-    b.className = "topic";
-    b.innerHTML = `<span class="tt">${esc(VKIND[kind].label)}<small>${esc(vsub[kind])} · ${st.seen} von ${st.all} gesehen</small></span>` +
-      `<span class="str ${cls}">${pct === null ? "neu" : pct + "%"}</span>`;
+    const b = el("button", "topic", `<span class="tt">${esc(VKIND[kind].label)}<small>${esc(vsub[kind])} · ${st.seen} von ${st.all} gesehen</small></span>` + strPill(st.n ? Math.round(st.ok / st.n * 100) : null));
     b.addEventListener("click", () => startVocab(kind));
     wrap.appendChild(b);
   });
   main.appendChild(wrap);
 
-  if(S.stats.fixN + S.stats.trN > 0){
-    const sum = document.createElement("p");
-    sum.className = "small";
-    sum.style.textAlign = "center";
-    sum.textContent = "Insgesamt " + Math.round((S.stats.fixOk + S.stats.trOk) / (S.stats.fixN + S.stats.trN) * 100) +
-      " % richtig · " + S.stats.words + " Wörter geschrieben";
-    main.appendChild(sum);
+  if(S.texts.length){
+    const a = btn("Alte Texte aus dem Schreibteil (" + S.texts.length + ")", "ghost", () => { view = "archive"; render(); });
+    a.style.minHeight = "42px"; a.style.fontSize = ".82rem";
+    main.appendChild(a);
   }
-
   const bk = btn("Fortschritt sichern oder zurückholen", "ghost", () => { view = "backup"; render(); });
-  bk.style.minHeight = "42px";
-  bk.style.fontSize = ".82rem";
+  bk.style.minHeight = "42px"; bk.style.fontSize = ".82rem";
   main.appendChild(bk);
 
-  if(S.stats.rounds > 0 || S.stats.vocN > 0){
+  if(S.stats.gapN > 0 || S.stats.vocN > 0 || S.stats.rounds > 0){
     const reset = btn("Alles zurücksetzen", "ghost", () => {
-      if(confirm("Wirklich alles löschen — Statistik und alle gespeicherten Texte?")){
+      if(confirm("Wirklich alles löschen — Statistik, Fehlerbild und alte Texte?")){
         S = structuredClone(BLANK); save(); view = "home"; render();
       }
     });
-    reset.style.minHeight = "40px";
-    reset.style.fontSize = ".8rem";
+    reset.style.minHeight = "40px"; reset.style.fontSize = ".8rem";
     main.appendChild(reset);
   }
-
   dock.appendChild(btn("Zurück", "ghost", () => { view = "home"; render(); }));
 }
 
-/* ---------- ARCHIVE ---------- */
-function renderArchive(main, dock){
-  if(!S.texts.length){
-    const c = document.createElement("div");
-    c.className = "card";
-    c.innerHTML = `<span class="label">Noch leer</span><p class="muted">Alles, was du im Schreibteil tippst, landet hier — nur auf diesem Gerät, nichts wird hochgeladen. Nach zwei Wochen siehst du hier, wie sich deine Sätze verändern.</p>`;
-    main.appendChild(c);
-  } else {
-    const info = document.createElement("p");
-    info.className = "small";
-    info.textContent = S.texts.length + (S.texts.length === 1 ? " Text · " : " Texte · ") +
-      S.texts.reduce((a,t) => a + t.w, 0) + " Wörter · gespeichert nur auf diesem Gerät";
-    main.appendChild(info);
-
-    S.texts.forEach((t, i) => {
-      const d = document.createElement("details");
-      d.className = "entry";
-      d.innerHTML = `<summary><span class="etitle">${esc(t.u)}</span><span class="edate">${esc(t.d.slice(8,10) + "." + t.d.slice(5,7) + ".")} · ${t.w} W.</span></summary>
-        <div class="ebody">
-          <p class="eprompt">${esc(t.p)}</p>
-          <div class="etext">${esc(t.x)}</div>
-        </div>`;
-      const b = btn("Für Claude kopieren", "ghost", () => {
-        copy(claudePrompt({t:t.u}, t.p, t.x), "Kopiert — in Claude einfügen");
-      });
-      b.style.minHeight = "42px";
-      d.querySelector(".ebody").appendChild(b);
-      main.appendChild(d);
+/* ---------- FEHLERBILD ---------- */
+function confLabel(type, step, k){
+  const [a, b] = k.split(">");
+  if(step === "write") return "„" + a + "“ statt „" + b + "“";
+  if(step === "sig") return (a === "?" ? "nicht gefunden" : "„" + a + "“ angetippt") + ", Signal war „" + b + "“";
+  const L = v => v === "?" ? "weiß nicht" : step === "de" ? v : labelOf(step, v);
+  return L(a) + " statt " + L(b);
+}
+function fehlerRows(){
+  const out = [];
+  Object.keys(GTYPE).forEach(type => {
+    const t = S.diag[type];
+    if(!t) return;
+    const steps = ["pos","sig","sub","tense","voice","de","cat","write"].filter(s => t[s] && t[s].n);
+    out.push({type, steps: steps.map(s => {
+      const st = t[s];
+      const conf = Object.entries(st.c || {}).sort((a, b) => b[1] - a[1]).slice(0, s === "write" ? 3 : 2);
+      return {s, n: st.n, err: st.err, conf};
+    })});
+  });
+  return out;
+}
+function renderFehler(main, dock){
+  const rows = fehlerRows();
+  if(!rows.length){
+    main.appendChild(el("div", "card", `<span class="label">Noch leer</span><p class="muted">Nach dem ersten Lückentext steht hier, an welchem Schritt du am häufigsten danebenliegst: Wortart, Signalwort, Feinfrage, Zeitform, Aktiv/Passiv oder erst beim Schreiben.</p>`));
+  }
+  rows.forEach(r => {
+    const c = el("div", "card stack");
+    c.appendChild(el("span", "label accent", esc(GTYPE[r.type].label)));
+    const bars = el("div", "bars");
+    r.steps.forEach(x => {
+      const pct = Math.round((x.n - x.err) / x.n * 100);
+      const cls = pct >= 80 ? "good" : pct >= 55 ? "mid" : "";
+      bars.appendChild(el("div", "bar-row", `<div class="bl"><span>${esc(x.s === "sub" && r.type === "wf" ? SUB_STEP_NAME.wf : STEP_NAME[x.s])}</span><b>${pct} % · ${x.n}×</b></div>
+        <div class="bt"><i class="${cls}" style="width:${pct}%"></i></div>` +
+        (x.conf.length ? `<small>Häufig: ${x.conf.map(([k, n]) => esc(confLabel(r.type, x.s, k)) + " (" + n + "×)").join(" · ")}</small>` : "")));
     });
+    c.appendChild(bars);
+    main.appendChild(c);
+  });
+  if(rows.length){
+    main.appendChild(el("p", "small", "Grün heißt: dieser Schritt sitzt. Der rote Balken ist der Schritt, den du als Nächstes bewusst langsamer machst."));
+    dock.appendChild(btn("Fehlerbild kopieren", "", () => copy(fehlerText(rows), "Fehlerbild kopiert")));
   }
-
   dock.appendChild(btn("Zurück", "ghost", () => { view = "home"; render(); }));
-  if(S.texts.length){
-    dock.appendChild(btn("Alles kopieren", "", () => {
-      copy(S.texts.map(t => `=== ${t.d} — ${t.u} ===\n${t.p}\n\n${t.x}`).join("\n\n\n"), "Alle Texte kopiert");
-    }));
-  }
 }
+function fehlerText(rows){
+  const lines = ["Fehlerbild daily-english, Stand " + today() + ":"];
+  rows.forEach(r => {
+    lines.push("", GTYPE[r.type].label + ":");
+    r.steps.forEach(x => lines.push("- " + (x.s === "sub" && r.type === "wf" ? SUB_STEP_NAME.wf : STEP_NAME[x.s]) + ": " +
+      (x.n - x.err) + " von " + x.n + " richtig" + (x.conf.length ? "; häufig " + x.conf.map(([k, n]) => confLabel(r.type, x.s, k) + " (" + n + "×)").join(", ") : "")));
+  });
+  return lines.join("\n");
+}
+
+/* ---------- ALTE TEXTE ---------- */
+function renderArchive(main, dock){
+  const info = el("p", "small");
+  info.textContent = S.texts.length + (S.texts.length === 1 ? " Text" : " Texte") + " aus dem früheren Schreibteil · gespeichert nur auf diesem Gerät";
+  main.appendChild(info);
+  S.texts.forEach(t => {
+    const d = el("details", "entry", `<summary><span class="etitle">${esc(t.u)}</span><span class="edate">${esc(t.d.slice(8,10) + "." + t.d.slice(5,7) + ".")} · ${t.w} W.</span></summary>
+      <div class="ebody"><p class="eprompt">${esc(t.p)}</p><div class="etext">${esc(t.x)}</div></div>`);
+    const b = btn("Für Claude kopieren", "ghost", () => copy(claudePrompt(t.u, t.p, t.x), "Kopiert — in Claude einfügen"));
+    b.style.minHeight = "42px";
+    d.querySelector(".ebody").appendChild(b);
+    main.appendChild(d);
+  });
+  dock.appendChild(btn("Zurück", "ghost", () => { view = "topics"; render(); }));
+}
+
 
 /* ---------- SICHERUNG ----------
    Eine Datei überlebt das Löschen von Browserdaten — localStorage nicht.
@@ -2595,7 +2409,7 @@ function renderManual(main, dock){
   ta.readOnly = true;
   ta.addEventListener("focus", () => ta.select());
   main.appendChild(ta);
-  dock.appendChild(btn("Zurück", "ghost", () => { view = ses ? "done" : "home"; render(); }));
+  dock.appendChild(btn("Zurück", "ghost", () => { view = manualFrom === "manual" ? "home" : manualFrom; render(); }));
 }
 
 /* ============================================================

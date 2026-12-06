@@ -1,6 +1,6 @@
 # Daily English
 
-Fünfzehn Minuten Englisch am Tag: Grammatik üben, Sätze bauen, Begriffe definieren, selbst schreiben.
+Fünfzehn Minuten am Tag, nur das, was in der Klausur drankommt.
 Gebaut für **Business English M3W** (HTW Berlin, Modul 7512, Niveau B2.2).
 
 **Benutzen:** Die Android-App unter [Releases](../../releases) installieren —
@@ -9,65 +9,59 @@ eigenständig, ohne Server.
 
 ## Was drin ist
 
-| | |
+| Aufgabenart | Umfang |
 |---|---|
-| Grammatikthemen | 26 |
-| Fehlersätze | 78 |
-| Übersetzungen | 78 |
-| Schreibaufgaben | 26 lang, 26 kurz |
-| Wendungen | 156 |
-| Begriffe zum Definieren | 60 |
-| Wortbildungs-Sätze | 56 |
-| Fokussätze aus dem Writing-Drill | 24 |
+| Lückentexte Wortbildung (Grundwort in die passende Form) | 7 Texte, 49 Lücken |
+| Lückentexte Grammatik (Verb in Klammern, Zeitform aktiv/passiv) | 7 Texte, 49 Lücken |
+| Lückentexte deutscher Wortkasten (mehr Wörter als Lücken) | 6 Texte, 36 Lücken |
+| Lückentexte Präpositionen bei Trends (at, in, to, of, by, from, between) | 6 Texte, 48 Lücken |
+| Begriffe definieren / Begriff zur Definition finden | 60 Begriffe |
+| Fokussätze aus dem Writing-Drill | 24, nur einzeln startbar |
 
-Nur M3W-Stoff: Zeiten aktiv und passiv, Conditionals 1–3 und mixed,
-Relativsätze, Adjektiv/Adverb, Verbindungswörter und die Kursthemen
-Trends, Meetings, Meinung und Präsentation. Dazu der Wortschatz der Kursliste
-(Management Styles, Raising Finance, Customer Service, Meetings) in den
-Aufgabenarten der Klausur: Begriff definieren, Begriff zur Definition finden,
-Wortbildung.
-
-Essay und Lesetexte sind bewusst nicht in der App — die laufen im Chat mit Claude.
+Essay, Reading und der mündliche Teil sind bewusst nicht in der App — die laufen im Chat mit Claude.
 
 ## Wie es funktioniert
 
-Kein Tagesplan, keine Serie. Du drückst **Start**, die App sucht das Thema aus:
-erst was du noch nie hattest, danach immer das, was am schlechtesten sitzt.
+**Start — 15 Minuten:** zwei Lückentexte (die Aufgabenarten wechseln sich ab,
+dran ist, was am längsten nicht dran war), danach zwei Begriffe definieren und
+zwei Begriffe finden.
 
-**Start — 15 Minuten** führt durch sechs Schritte: Regel lesen, in drei Sätzen
-den Fehler antippen, drei Sätze übersetzen, drei Fokussätze bauen, drei
-Wortschatz-Aufgaben lösen, am Ende selbst einen Text schreiben.
+**Begründen bei jeder Lücke.** Bevor du ein Wort schreibst, legst du fest, was hingehört:
 
-**Fokussätze** kommen aus dem Writing-Drill im Chat: je ein deutscher Satz pro
-aktuellem Fokusmuster (gerade Pronomen, Subjekt nach Vorbau, Verbform), frei
-übersetzen, dann mit der Musterlösung vergleichen. Gezählt wird nur, ob das
-Muster saß. Eigene Sätze aus dem Drill kommen zuerst, Verpasstes kommt wieder.
-Nach jedem Drill werden `FOCUS.active` und die Sätze in `index.html` angepasst.
+- **Wortbildung:** Wortart → Signalwort im Satz antippen → Feinfrage (Sache oder
+  Person? Grundwort oder Gegenteil? welche Verbform?) → schreiben
+- **Grammatik:** Zeitsignal antippen → Zeitform und Aktiv/Passiv → schreiben
+- **Wortkasten:** Wortart → deutsches Wort aus dem Kasten → englisch schreiben
+- **Präpositionen:** Was ist die Zahl (Unterschied, Endstand, Stand, Nomen + Zahl,
+  Zeitpunkt, Zeitraum)? → Präposition antippen
 
-**Klausur-Mix — 5 Minuten** geht ohne Grammatikthema: zwei Begriffe definieren,
-zwei Begriffe zur Definition finden, zweimal Wortbildung, zwei Sätze übersetzen
-(Conditionals, Relativsätze und Passiv durcheinander). Was daneben ging, kommt
-in der nächsten Runde zuerst wieder. Unter *Themen* lässt sich jede Aufgabenart
-auch einzeln starten.
+Liegst du bei einem Schritt falsch, zeigt die App sofort die Regel und markiert
+das Signalwort im Text. Nach dem Schreiben kommt immer die ganze Begründung.
+Die Begründungen werden aus festen Regelbausteinen zusammengesetzt, damit jede
+gleich aufgebaut ist.
+
+**Fehlerbild:** zeigt pro Aufgabenart, bei welchem Schritt du am häufigsten
+danebenliegst, und was du stattdessen gewählt hast. Lässt sich kopieren.
+
+**Klausurmodus:** ohne Begründungsschritte, nur schreiben — für die letzten Wochen vor der Klausur.
 
 Die Eingabefelder schalten Rechtschreibhilfe und Autokorrektur ab, soweit der
 Browser das zulässt — die Klausur wird auf Papier geschrieben.
 
-Am Ende legt ein Knopf deinen Text und deine Definitionen samt fertiger Anweisung in die Zwischenablage.
-In Claude einfügen, und du bekommst die Korrektur, deine wichtigsten Fehler und
-eine Regel für das nächste Mal.
+## Neue Lückentexte
+
+Stehen in `GAPTEXTS` in `index.html`. Jede Lücke trägt ihre Tags (Wortart,
+Signalwörter, Art des Signals, Zeitform …); die Begründung entsteht daraus.
+Signalwörter müssen im selben Satz stehen wie die Lücke.
 
 ## Wo der Fortschritt liegt
 
 Im `localStorage` des Browsers, Schlüssel `dailyEnglish.v2`. Nichts wird
-hochgeladen, nichts verlässt das Gerät.
+hochgeladen, nichts verlässt das Gerät. Alte Stände bleiben lesbar.
 
 **Das heißt auch: Browserdaten löschen löscht den Fortschritt.**
-Unter *Themen → Fortschritt sichern oder zurückholen* gibt es deshalb eine
+Unter *Übungen → Fortschritt sichern oder zurückholen* gibt es deshalb eine
 Sicherung als Datei oder als Text.
-
-Die Android-App unter [Releases](../../releases) hat ihren eigenen Speicher,
-den das Löschen von Browserdaten nicht anfasst.
 
 ## Technisch
 
