@@ -70,3 +70,8 @@ Läuft nach dem ersten Laden offline. Hell und dunkel, für Handy gebaut.
 
 Die Android-App ist dieselbe Datei in einer WebView-Hülle (Capacitor).
 Sie ist selbst signiert — Android warnt deshalb bei der Installation.
+
+Gebaut wird sie automatisch: Jede Änderung an `index.html` auf `main` startet den Workflow
+*Android-App bauen* (`.github/workflows/android.yml`). Er erzeugt das Capacitor-Projekt neu,
+signiert mit dem eigenen Schlüssel (Secrets `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`)
+und legt die APK als Release an. Von Hand: Actions → Android-App bauen → Run workflow.
