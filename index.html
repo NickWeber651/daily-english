@@ -1507,26 +1507,69 @@ function showManualCopy(text){
 }
 let manualText = "", manualFrom = "home";
 
-/* Prompt für den Claude-Check der Definitionen */
-function defLines(defs){
-  return [
-    "Diese Begriffe habe ich auf Englisch definiert (Klausurteil „Definitions“, ein einzelnes Synonym zählt dort nicht):",
-    "---"
-  ].concat(defs.map(d => d.w + ": " + d.x.trim())).concat(["---"]);
-}
 const DEF_ASK = "DEFINITIONEN — je Begriff eine Zeile: trifft meine Definition den Kern (ja / halb / nein), mein Satz korrigiert, in max. 10 Wörtern warum.";
-function defsPrompt(defs){
-  return [
-    "Du bist mein Englisch-Trainer. Ich bin Deutscher, Level B1–B2, und bereite mich auf eine Business-English-Prüfung (M3W) vor.",
-    ""
-  ].concat(defLines(defs)).concat([
+/* Ganze Runde für Claude: jede Lücke mit Satz, Antwort, Lösung und Begründungsschritten,
+   jeder Wortschatz-Punkt mit Antwort, dazu das Fehlerbild über alle Runden.
+   Damit Claude die Runde auswerten und als Durchlauf im Second Brain eintragen kann. */
+function gapSentence(tx, n){
+  const sent = tx.s.find(x => x.includes("{" + n + "}")) || "";
+  return sent.replace(/\{(\d+)\}/g, (m, k) => +k === n ? "[___]" : tx.g[+k].a[0]);
+}
+function gapHint(tx, g){
+  if(tx.type === "wf")   return "Grundwort " + g.b.toUpperCase();
+  if(tx.type === "gram") return "Verb (" + g.v + ")";
+  if(tx.type === "box")  return "deutsches Wort „" + g.de + "“";
+  return "";
+}
+function roundReport(){
+  const d = new Date();
+  const datum = d.toLocaleDateString("de-DE", {weekday:"short", day:"2-digit", month:"2-digit", year:"numeric"});
+  const gOk = ses.gres.reduce((a, r) => a + r.ok, 0), gN = ses.gres.reduce((a, r) => a + r.total, 0);
+  const res = [];
+  if(gN) res.push("Lücken " + gOk + "/" + gN);
+  if(ses.vres.length) res.push("Wortschatz " + vocOkCount() + "/" + ses.vres.length + " (Definieren = Selbsteinschätzung)");
+  const L = [
+    "Du bist mein Englisch-Trainer für die Business-English-Prüfung M3W (B2.2). Das ist eine Runde aus meiner App daily-english.",
     "",
-    "Antworte auf Deutsch, kurz:",
-    "1) " + DEF_ASK,
-    "2) MORGEN ACHTEN AUF — der eine Sprachfehler, der sich durchzieht.",
+    "daily-english · " + ses.title + " · " + datum + " · " + mmss(ses.secs) + " Min. · " + (S.exam ? "Klausurmodus (ohne Begründungsschritte)" : "mit Begründungsschritten"),
+    "Ergebnis: " + (res.join(" · ") || "—"),
     "",
-    "Kein Lob, keine Einleitung, keine Zusammenfassung."
-  ]).join("\n");
+    "Bitte auswerten, auf Deutsch, kurz:",
+    "1) FEHLER — je falscher Lücke: falsch → richtig → warum (ein Satz) und an welchem Schritt es gekippt ist.",
+    "2) MUSTER — was sich durchzieht, auch im Vergleich mit früheren Durchläufen im Second Brain.",
+    ses.defs.length ? "3) " + DEF_ASK : "3) WORTSCHATZ — nur, wenn bei Begriff finden etwas auffällt.",
+    "4) NÄCHSTES MAL ACHTEN AUF — eine Sache.",
+    "Danach als Durchlauf im Second Brain eintragen, auf der Seite der jeweiligen Übung.",
+    "Kein Lob, keine Einleitung."
+  ];
+  ses.gres.forEach((r, ri) => {
+    const tx = r.tx;
+    L.push("", "=== Lückentext " + (ri + 1) + " · " + GTYPE[tx.type].label + " · „" + tx.title + "“ · " + r.ok + "/" + r.total + " ===");
+    if(tx.box) L.push("Kasten: " + tx.box.join(", "));
+    tx.g.forEach((g, i) => {
+      const x = r.res[i] || {ok:false, ans:"", trail:[]};
+      const hint = gapHint(tx, g);
+      L.push("(" + (i + 1) + ") " + (x.ok ? "✓ " + x.ans.trim() : "✗ du: „" + (x.ans.trim() || "—") + "“ · richtig: „" + g.a.join(" / ") + "“") + (hint ? " · " + hint : ""));
+      if(x.trail && x.trail.length) L.push("    Schritte: " + x.trail.map(t => t.t + (t.ok ? " ✓" : " ✗")).join(" · "));
+      L.push("    Satz: " + gapSentence(tx, i));
+    });
+  });
+  const defs = ses.vres.filter(r => r.kind === "def"), finds = ses.vres.filter(r => r.kind === "find"), fss = ses.vres.filter(r => r.kind === "fs");
+  if(defs.length){
+    L.push("", "=== Definieren ===");
+    defs.forEach(r => L.push("- " + r.it.v.w + ": „" + (r.ans.trim() || "(leer)") + "“ · selbst eingeschätzt: " + (r.ok ? "hatte ich" : "daneben") + " · Muster: " + r.it.v.m));
+  }
+  if(finds.length){
+    L.push("", "=== Begriff finden ===");
+    finds.forEach(r => L.push("- „" + r.it.v.d + "“ → du: „" + (r.ans.trim() || "—") + "“ " + (r.ok ? "✓" : "✗ · gesucht: " + r.it.v.w)));
+  }
+  if(fss.length){
+    L.push("", "=== Fokussätze ===");
+    fss.forEach(r => L.push("- " + r.it.f.de + " → du: „" + (r.ans.trim() || "—") + "“ · selbst eingeschätzt: " + (r.ok ? "saß" : "daneben") + " · Muster: " + r.it.f.en));
+  }
+  const rows = fehlerRows();
+  if(rows.length) L.push("", "=== Zum Vergleich: Fehlerbild über alle Runden ===", fehlerText(rows).split("\n").slice(2).join("\n"));
+  return L.join("\n");
 }
 /* alte Texte aus dem früheren Schreibteil */
 function claudePrompt(topic, prompt, text){
@@ -1676,7 +1719,7 @@ function answerWrite(val){
   const ok = gapAccepts(g, val);
   p.done = {ok, ans: val};
   diagRec(tx.type, "write", ok, ok ? "" : val, g.a[0]);
-  p.res[p.gi] = {ok, ans: val};
+  p.res[p.gi] = {ok, ans: val, trail: p.trail.slice()};
   render();
 }
 function nextGap(){
@@ -1703,7 +1746,7 @@ const vocOkCount = () => ses.vres.filter(r => r.ok).length;
 function advVocab(ok){
   const it = ses.vq[ses.vi];
   if(it.kind === "def" && (ses.answer || "").trim()) ses.defs.push({w: it.v.w, x: ses.answer});
-  ses.vres.push({id: it.id, kind: it.kind, ok: !!ok, label: vocabLabel(it)});
+  ses.vres.push({id: it.id, kind: it.kind, ok: !!ok, label: vocabLabel(it), ans: ses.answer || "", it});
   ses.answer = ""; ses.shown = false; ses.vok = null;
   if(ses.vi === ses.vq.length - 1) return nextPart();
   ses.vi++;
@@ -2162,13 +2205,11 @@ function renderDone(main, dock){
   }
 
   const home = () => { ses = null; view = "home"; render(); top0(); };
-  if(ses.defs.length){
-    main.appendChild(el("div", "note", `<b>Definitionen prüfen lassen:</b> Der Knopf unten kopiert deine Definitionen mit einer fertigen Anweisung. In Claude einfügen — du siehst, ob der Kern getroffen ist und wo die Sprache hakt.`));
-    dock.appendChild(btn("Definitionen für Claude kopieren", "primary", () => copy(defsPrompt(ses.defs), "Kopiert — in Claude einfügen")));
-    const b = btn("Fertig", "ghost", home);
-    b.style.flex = "0 0 auto";
-    dock.appendChild(b);
-  } else dock.appendChild(btn("Zum Start", "primary", home));
+  main.appendChild(el("div", "note", `<b>Runde auswerten lassen:</b> Der Knopf unten kopiert die ganze Runde — jede Lücke mit Satz, deiner Antwort und deinen Begründungsschritten` + (ses.defs.length ? `, deine Definitionen` : ``) + ` und das Fehlerbild. In Claude einfügen — Claude wertet aus und trägt die Runde als Durchlauf ein.`));
+  dock.appendChild(btn("Runde für Claude kopieren", "primary", () => copy(roundReport(), "Kopiert — in Claude einfügen")));
+  const b = btn("Fertig", "ghost", home);
+  b.style.flex = "0 0 auto";
+  dock.appendChild(b);
 }
 function stepLabel(type, step){
   if(step === "sub" && type === "wf") return SUB_STEP_NAME.wf;

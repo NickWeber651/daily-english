@@ -40,6 +40,11 @@ das Signalwort im Text. Nach dem Schreiben kommt immer die ganze Begründung.
 Die Begründungen werden aus festen Regelbausteinen zusammengesetzt, damit jede
 gleich aufgebaut ist.
 
+**Runde für Claude kopieren:** Nach jeder Runde kopiert der Knopf die ganze Runde —
+jede Lücke mit Satz, Antwort, Lösung und den Begründungsschritten, die Definitionen
+und Begriffe, dazu das Fehlerbild über alle Runden. In Claude einfügen: Claude wertet
+aus und trägt die Runde als Durchlauf ein.
+
 **Fehlerbild:** zeigt pro Aufgabenart, bei welchem Schritt du am häufigsten
 danebenliegst, und was du stattdessen gewählt hast. Lässt sich kopieren.
 
