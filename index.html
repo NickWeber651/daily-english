@@ -745,6 +745,56 @@ const VOCAB = [
 ];
 
 /* ============================================================
+   SYNONYME — für den Oral-Teil (Part 2: zu einem Wort Synonyme nennen)
+   w Wort · pos Wortart · a gültige Synonyme in DERSELBEN Wortart (die ersten werden als Beispiel gezeigt)
+   trap Wörter, die oft genannt werden, aber nicht passen — mit Grund (optional)
+   ============================================================ */
+const SYN = [
+/* Trends und Graphen */
+{w:"increase", pos:"verb", a:["rise","go up","grow","climb","soar","jump","rocket","shoot up"]},
+{w:"decline", pos:"verb", a:["decrease","fall","drop","go down","sink","dip","shrink","fall off"]},
+{w:"fluctuate", pos:"verb", a:["vary","go up and down","rise and fall","change","swing"]},
+{w:"recover", pos:"verb", a:["pick up","bounce back","improve","rally","get better"]},
+{w:"reduce", pos:"verb", a:["cut","lower","decrease","cut back","lessen","bring down"]},
+{w:"rapidly", pos:"adverb", a:["quickly","fast","sharply","swiftly","dramatically","steeply"],
+ trap:{hardly:"heißt „kaum“, nicht „schnell“"}},
+{w:"slightly", pos:"adverb", a:["a little","a bit","marginally","somewhat","a little bit"]},
+{w:"gradually", pos:"adverb", a:["slowly","steadily","little by little","bit by bit","step by step"]},
+{w:"sharply", pos:"adverb", a:["steeply","dramatically","rapidly","suddenly","significantly","considerably"]},
+{w:"significant", pos:"adjective", a:["considerable","substantial","major","important","large","noticeable","marked"]},
+{w:"steady", pos:"adjective", a:["constant","stable","regular","consistent","even"]},
+{w:"growth", pos:"noun", a:["increase","rise","expansion","development","gain"]},
+/* Raising Finance */
+{w:"raise", pos:"verb (raise money)", a:["collect","obtain","secure","gather","generate","get","find"],
+ trap:{gain:"heißt eher „gewinnen, dazugewinnen“ — Geld für ein Projekt sammelt man (collect, obtain)", fund:"„to fund“ heißt Geld GEBEN, nicht beschaffen"}},
+{w:"loan", pos:"noun", a:["credit","advance","borrowing"]},
+{w:"profit", pos:"noun", a:["earnings","gain","return","surplus","income"]},
+{w:"expensive", pos:"adjective", a:["costly","pricey","high-priced","dear"]},
+{w:"successful", pos:"adjective", a:["profitable","prosperous","thriving","flourishing"]},
+/* Management Styles */
+{w:"boss", pos:"noun", a:["manager","supervisor","superior","head","leader","chief"]},
+{w:"staff", pos:"noun", a:["employees","workforce","personnel","workers","team"]},
+{w:"goal", pos:"noun", a:["aim","target","objective","purpose"]},
+{w:"hire", pos:"verb", a:["employ","recruit","take on","engage","appoint"]},
+{w:"reliable", pos:"adjective", a:["dependable","trustworthy","responsible","consistent"]},
+{w:"important", pos:"adjective", a:["significant","crucial","essential","key","vital","major"]},
+/* Customer Service */
+{w:"customer", pos:"noun", a:["client","buyer","consumer","purchaser","shopper"]},
+{w:"buy", pos:"verb", a:["purchase","acquire","get","pay for"]},
+{w:"complain", pos:"verb", a:["protest","grumble","moan","object","make a complaint"]},
+{w:"polite", pos:"adjective", a:["courteous","respectful","well-mannered","civil"]},
+{w:"quick", pos:"adjective", a:["fast","rapid","swift","speedy","prompt"]},
+/* Meetings und Diskussion */
+{w:"discuss", pos:"verb", a:["talk about","debate","consider","go over"]},
+{w:"meeting", pos:"noun", a:["conference","session","gathering","discussion"]},
+{w:"advantage", pos:"noun", a:["benefit","plus","strength","pro","upside","merit"]},
+{w:"disadvantage", pos:"noun", a:["drawback","downside","weakness","con","minus"]},
+{w:"problem", pos:"noun", a:["issue","difficulty","challenge","trouble"]},
+{w:"difficult", pos:"adjective", a:["hard","tough","challenging","demanding","tricky"]},
+{w:"finally", pos:"adverb", a:["eventually","in the end","at last","ultimately"]}
+];
+
+/* ============================================================
    LÜCKENTEXTE IM KLAUSURFORMAT
    s   Sätze, Lücken als {0}, {1} … in der Reihenfolge von g
    g   Lücken:
@@ -1401,11 +1451,14 @@ function typeStat(type){
 const VKIND = {
   def:  {label:"Definieren",       pre:"d:"},
   find: {label:"Begriff finden",   pre:"f:"},
-  fs:   {label:"Fokussätze",       pre:"s:"}
+  fs:   {label:"Fokussätze",       pre:"s:"},
+  syn:  {label:"Synonyme",         pre:"y:"}
 };
 function vocabItems(kind){
   if(kind === "def" || kind === "find")
     return VOCAB.map(v => ({kind, id: VKIND[kind].pre + v.w, word: v.w, v}));
+  if(kind === "syn")
+    return SYN.map(v => ({kind, id: "y:" + v.w, word: "y:" + v.w, v}));
   return FOCUS.items.filter(f => FOCUS.active.includes(f.m)).map(f => ({kind, id: "s:" + f.de, f}));
 }
 function vscore(id){
@@ -1453,8 +1506,25 @@ function gapAccepts(gap, answer){
   const a = normGap(answer);
   return !!a && gap.a.some(x => normGap(x) === a);
 }
+/* Synonym prüfen: gültig, falsche Wortart, Falle oder unbekannt */
+function synCheck(v, answer){
+  const a = norm(answer);
+  if(!a) return {ok:false, why:"leer"};
+  if(a === norm(v.w)) return {ok:false, why:"das ist das Wort selbst"};
+  if(v.a.some(x => norm(x) === a)) return {ok:true};
+  if(v.trap){ const k = Object.keys(v.trap).find(t => norm(t) === a); if(k) return {ok:false, why:v.trap[k]}; }
+  const pos = v.pos.split(" ")[0];
+  const advOf = [a + "ly", a.replace(/y$/, "ily"), a.replace(/le$/, "ly"), a + "ally"];
+  if(pos === "adverb" && (advOf.includes(norm(v.w)) || v.a.some(x => advOf.includes(norm(x)))))
+    return {ok:false, why:"das ist das Adjektiv — gefragt ist ein Adverb (-ly)"};
+  const adjOf = [a.replace(/ly$/, ""), a.replace(/ily$/, "y"), a.replace(/ly$/, "le"), a.replace(/ally$/, "")];
+  if(pos === "adjective" && /ly$/.test(a) && (adjOf.includes(norm(v.w)) || v.a.some(x => adjOf.includes(norm(x)))))
+    return {ok:false, why:"das ist ein Adverb — gefragt ist ein Adjektiv (ohne -ly)"};
+  return {ok:false, why:"nicht in der Liste — Claude prüft es im Export"};
+}
 function vocabLabel(it){
   if(it.kind === "fs") return it.f.en;
+  if(it.kind === "syn") return it.v.w + " (" + it.v.pos + ")";
   return it.v.w + " — " + it.v.de;
 }
 function kindStat(kind){
@@ -1507,26 +1577,78 @@ function showManualCopy(text){
 }
 let manualText = "", manualFrom = "home";
 
-/* Prompt für den Claude-Check der Definitionen */
-function defLines(defs){
-  return [
-    "Diese Begriffe habe ich auf Englisch definiert (Klausurteil „Definitions“, ein einzelnes Synonym zählt dort nicht):",
-    "---"
-  ].concat(defs.map(d => d.w + ": " + d.x.trim())).concat(["---"]);
-}
 const DEF_ASK = "DEFINITIONEN — je Begriff eine Zeile: trifft meine Definition den Kern (ja / halb / nein), mein Satz korrigiert, in max. 10 Wörtern warum.";
-function defsPrompt(defs){
-  return [
-    "Du bist mein Englisch-Trainer. Ich bin Deutscher, Level B1–B2, und bereite mich auf eine Business-English-Prüfung (M3W) vor.",
-    ""
-  ].concat(defLines(defs)).concat([
+/* Ganze Runde für Claude: jede Lücke mit Satz, Antwort, Lösung und Begründungsschritten,
+   jeder Wortschatz-Punkt mit Antwort, dazu das Fehlerbild über alle Runden.
+   Damit Claude die Runde auswerten und als Durchlauf im Second Brain eintragen kann. */
+function gapSentence(tx, n){
+  const sent = tx.s.find(x => x.includes("{" + n + "}")) || "";
+  return sent.replace(/\{(\d+)\}/g, (m, k) => +k === n ? "[___]" : tx.g[+k].a[0]);
+}
+function gapHint(tx, g){
+  if(tx.type === "wf")   return "Grundwort " + g.b.toUpperCase();
+  if(tx.type === "gram") return "Verb (" + g.v + ")";
+  if(tx.type === "box")  return "deutsches Wort „" + g.de + "“";
+  return "";
+}
+function roundReport(){
+  const d = new Date();
+  const datum = d.toLocaleDateString("de-DE", {weekday:"short", day:"2-digit", month:"2-digit", year:"numeric"});
+  const gOk = ses.gres.reduce((a, r) => a + r.ok, 0), gN = ses.gres.reduce((a, r) => a + r.total, 0);
+  const res = [];
+  if(gN) res.push("Lücken " + gOk + "/" + gN);
+  if(ses.vres.length) res.push("Wortschatz " + vocOkCount() + "/" + ses.vres.length + " (Definieren = Selbsteinschätzung)");
+  const L = [
+    "Du bist mein Englisch-Trainer für die Business-English-Prüfung M3W (B2.2). Das ist eine Runde aus meiner App daily-english.",
     "",
-    "Antworte auf Deutsch, kurz:",
-    "1) " + DEF_ASK,
-    "2) MORGEN ACHTEN AUF — der eine Sprachfehler, der sich durchzieht.",
+    "daily-english · " + ses.title + " · " + datum + " · " + mmss(ses.secs) + " Min. · " + (S.exam ? "Klausurmodus (ohne Begründungsschritte)" : "mit Begründungsschritten"),
+    "Ergebnis: " + (res.join(" · ") || "—"),
     "",
-    "Kein Lob, keine Einleitung, keine Zusammenfassung."
-  ]).join("\n");
+    "Bitte auswerten, auf Deutsch, kurz:",
+    "1) FEHLER — je falscher Lücke: falsch → richtig → warum (ein Satz) und an welchem Schritt es gekippt ist.",
+    "2) MUSTER — was sich durchzieht, auch im Vergleich mit früheren Durchläufen im Second Brain. Wo ich trotz ✓ auffällig lange gebraucht habe (Sekunden in Klammern), sitzt die Regel wohl noch nicht sicher — das auch nennen.",
+    ses.defs.length ? "3) " + DEF_ASK : "3) WORTSCHATZ — nur, wenn bei Begriff finden etwas auffällt.",
+    "   SYNONYME — „nicht in der Liste“ heißt nicht falsch: prüfen, ob es passt (gleiche Wortart?).",
+    "4) NÄCHSTES MAL ACHTEN AUF — eine Sache.",
+    "Danach als Durchlauf im Second Brain eintragen, auf der Seite der jeweiligen Übung.",
+    "Kein Lob, keine Einleitung."
+  ];
+  ses.gres.forEach((r, ri) => {
+    const tx = r.tx;
+    L.push("", "=== Lückentext " + (ri + 1) + " · " + GTYPE[tx.type].label + " · „" + tx.title + "“ · " + r.ok + "/" + r.total + " ===");
+    if(tx.box) L.push("Kasten: " + tx.box.join(", "));
+    tx.g.forEach((g, i) => {
+      const x = r.res[i] || {ok:false, ans:"", trail:[]};
+      const hint = gapHint(tx, g);
+      L.push("(" + (i + 1) + ") " + (x.ok ? "✓ " + x.ans.trim() : "✗ du: „" + (x.ans.trim() || "—") + "“ · richtig: „" + g.a.join(" / ") + "“") + (hint ? " · " + hint : "") + (x.sec !== undefined ? " (" + x.sec + " s)" : ""));
+      if(x.trail && x.trail.length) L.push("    Schritte: " + x.trail.map(t => t.t + (t.ok ? " ✓" : " ✗")).join(" · "));
+      L.push("    Satz: " + gapSentence(tx, i));
+    });
+  });
+  const defs = ses.vres.filter(r => r.kind === "def"), finds = ses.vres.filter(r => r.kind === "find"), fss = ses.vres.filter(r => r.kind === "fs"), syns = ses.vres.filter(r => r.kind === "syn");
+  const sec = r => r.sec !== undefined ? " (" + r.sec + " s)" : "";
+  if(defs.length){
+    L.push("", "=== Definieren ===");
+    defs.forEach(r => L.push("- " + r.it.v.w + ": „" + (r.ans.trim() || "(leer)") + "“ · selbst eingeschätzt: " + (r.ok ? "hatte ich" : "daneben") + sec(r) + " · Muster: " + r.it.v.m));
+  }
+  if(finds.length){
+    L.push("", "=== Begriff finden ===");
+    finds.forEach(r => L.push("- „" + r.it.v.d + "“ → du: „" + (r.ans.trim() || "—") + "“ " + (r.ok ? "✓" : "✗ · gesucht: " + r.it.v.w) + sec(r)));
+  }
+  if(fss.length){
+    L.push("", "=== Fokussätze ===");
+    fss.forEach(r => L.push("- " + r.it.f.de + " → du: „" + (r.ans.trim() || "—") + "“ · selbst eingeschätzt: " + (r.ok ? "saß" : "daneben") + " · Muster: " + r.it.f.en));
+  }
+  if(syns.length){
+    L.push("", "=== Synonyme (Oral-Teil) ===");
+    syns.forEach(r => {
+      const parts = (r.syn || []).filter(e => e.x).map(e => "„" + e.x + "“ " + (e.ok ? "✓" : "✗ (" + e.why + ")")).join(", ") || "—";
+      L.push("- " + r.it.v.w + " (" + r.it.v.pos + "): " + parts + sec(r) + " · Liste: " + r.it.v.a.join(", "));
+    });
+  }
+  const rows = fehlerRows();
+  if(rows.length) L.push("", "=== Zum Vergleich: Fehlerbild über alle Runden ===", fehlerText(rows).split("\n").slice(2).join("\n"));
+  return L.join("\n");
 }
 /* alte Texte aus dem früheren Schreibteil */
 function claudePrompt(topic, prompt, text){
@@ -1575,7 +1697,7 @@ function begin(mode, parts, title){
 }
 function startDaily(){
   const parts = pickTypes(2).map(t => ({kind:"gap", tx: pickText(t)}));
-  parts.push({kind:"vocab", spec:[["def",2],["find",2]]});
+  parts.push({kind:"vocab", spec:[["def",2],["find",2],["syn",2]]});
   begin("daily", parts, "Tagesrunde");
 }
 function startGap(type){
@@ -1587,7 +1709,7 @@ function startVocab(kind){
 const part = () => ses.parts[ses.pi];
 function enterPart(){
   const p = part();
-  if(p.kind === "vocab"){ ses.vq = buildRound(p.spec); ses.vi = 0; ses.answer = ""; ses.shown = false; }
+  if(p.kind === "vocab"){ ses.vq = buildRound(p.spec); ses.vi = 0; ses.answer = ""; ses.shown = false; ses.syn = ["",""]; ses.vt0 = Date.now(); }
   else { p.gi = 0; p.res = []; p.box = (p.tx.box ? shuffled(p.tx.box) : null); initGap(); }
 }
 function nextPart(){
@@ -1606,7 +1728,7 @@ function stepsFor(type, g){
 function initGap(){
   const p = part(), g = p.tx.g[p.gi];
   p.steps = stepsFor(p.tx.type, g);
-  p.si = 0; p.fb = null; p.trail = []; p.pick = {}; p.answer = ""; p.done = null;
+  p.si = 0; p.fb = null; p.trail = []; p.pick = {}; p.answer = ""; p.done = null; p.t0 = Date.now();
 }
 const curGap = () => { const p = part(); return p.tx.g[p.gi]; };
 const curStep = () => { const p = part(); return p.steps[p.si]; };
@@ -1676,7 +1798,7 @@ function answerWrite(val){
   const ok = gapAccepts(g, val);
   p.done = {ok, ans: val};
   diagRec(tx.type, "write", ok, ok ? "" : val, g.a[0]);
-  p.res[p.gi] = {ok, ans: val};
+  p.res[p.gi] = {ok, ans: val, trail: p.trail.slice(), sec: Math.round((Date.now() - p.t0) / 1000)};
   render();
 }
 function nextGap(){
@@ -1703,8 +1825,9 @@ const vocOkCount = () => ses.vres.filter(r => r.ok).length;
 function advVocab(ok){
   const it = ses.vq[ses.vi];
   if(it.kind === "def" && (ses.answer || "").trim()) ses.defs.push({w: it.v.w, x: ses.answer});
-  ses.vres.push({id: it.id, kind: it.kind, ok: !!ok, label: vocabLabel(it)});
-  ses.answer = ""; ses.shown = false; ses.vok = null;
+  ses.vres.push({id: it.id, kind: it.kind, ok: !!ok, label: vocabLabel(it), ans: ses.answer || "", it,
+                 sec: ses.vsec || Math.round((Date.now() - ses.vt0) / 1000), syn: it.kind === "syn" ? ses.synRes : null});
+  ses.answer = ""; ses.shown = false; ses.vok = null; ses.syn = ["",""]; ses.synRes = null; ses.vsec = 0; ses.vt0 = Date.now();
   if(ses.vi === ses.vq.length - 1) return nextPart();
   ses.vi++;
   render(); top0();
@@ -2043,7 +2166,8 @@ function renderVocab(main, dock){
 
   const hint = {
     def:  "Schreib einen ganzen Satz auf Englisch. Ein einzelnes Synonym zählt in der Klausur nicht. Muster: Oberbegriff + that/who …",
-    find: "Welcher Begriff ist gemeint? Achte auf die Wortart."
+    find: "Welcher Begriff ist gemeint? Achte auf die Wortart.",
+    syn:  "Nenne zwei Synonyme in derselben Wortart — wie im Oral-Teil. Ein Verb bleibt ein Verb."
   }[it.kind];
   if(it.kind === "fs"){
     const pat = FOCUS.patterns[it.f.m];
@@ -2062,10 +2186,15 @@ function renderVocab(main, dock){
   } else if(it.kind === "find"){
     card.innerHTML = `<span class="label">Which term is defined? · ${esc(it.v.pos)}</span>
       <p class="en">${esc(it.v.d)}</p>`;
+  } else if(it.kind === "syn"){
+    card.innerHTML = `<span class="label">Give two synonyms · ${esc(it.v.pos)}</span>
+      <p class="en big">${esc(it.v.pos.startsWith("verb") ? "to " + it.v.w : it.v.w)}</p>`;
   } else {
     card.innerHTML = `<span class="label">Deutsch</span><p class="de" style="font-size:1.05rem;font-weight:600">${esc(it.f.de)}</p>`;
   }
   main.appendChild(card);
+
+  if(it.kind === "syn") return renderSyn(it, main, dock, nextLabel);
 
   const long = it.kind === "def" || it.kind === "fs";
   const field = document.createElement(long ? "textarea" : "input");
@@ -2126,6 +2255,52 @@ function renderVocab(main, dock){
   dock.appendChild(btn(nextLabel, "primary", () => advVocab(hit)));
 }
 
+/* --- Synonyme: zwei Felder, automatisch geprüft --- */
+function renderSyn(it, main, dock, nextLabel){
+  const fields = [0, 1].map(i => {
+    const f = document.createElement("input");
+    f.type = "text"; f.className = "answer"; f.enterKeyHint = i ? "done" : "next";
+    f.placeholder = "Synonym " + (i + 1) + " …";
+    f.value = ses.syn[i] || ""; f.readOnly = ses.shown;
+    noAuto(f);
+    main.appendChild(f);
+    return f;
+  });
+  if(!ses.shown){
+    const check = () => {
+      if(!fields.some(f => f.value.trim())) return;
+      ses.syn = fields.map(f => f.value);
+      const a = norm(ses.syn[0]), b = norm(ses.syn[1]);
+      ses.synRes = ses.syn.map((x, i) => Object.assign({x: x.trim()}, (i === 1 && a && a === b) ? {ok:false, why:"doppelt"} : synCheck(it.v, x)));
+      ses.vok = ses.synRes.every(r => r.ok);
+      ses.answer = ses.syn.map(x => x.trim()).filter(Boolean).join(", ");
+      ses.vsec = Math.round((Date.now() - ses.vt0) / 1000);
+      ses.shown = true; render();
+    };
+    const b = btn("Prüfen", "primary", check);
+    const upd = () => { ses.syn = fields.map(f => f.value); b.disabled = !fields.some(f => f.value.trim()); };
+    upd();
+    fields.forEach((f, i) => {
+      f.addEventListener("input", upd);
+      f.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); i === 0 ? fields[1].focus() : check(); } });
+    });
+    dock.appendChild(b);
+    return;
+  }
+  const hit = ses.vok;
+  const rows = ses.syn.map((x, i) => {
+    const r = ses.synRes[i];
+    if(!x.trim()) return `<li class="miss"><b>✗</b><span>—<small>kein zweites Synonym</small></span></li>`;
+    return `<li class="${r.ok ? "hit" : "miss"}"><b>${r.ok ? "✓" : "✗"}</b><span>${esc(x.trim())}${r.ok ? "" : `<small>${esc(r.why)}</small>`}</span></li>`;
+  }).join("");
+  const rev = el("div", "card stack tight", `<span class="label ${hit ? "right" : "wrong"}">${hit ? "Beide richtig" : "Nicht ganz"}</span>
+    <ul class="results">${rows}</ul>
+    <p class="muted" style="margin-top:8px"><strong>Passt auch:</strong> ${esc(it.v.a.slice(0, 5).join(", "))}</p>`);
+  rev.style.borderColor = hit ? "var(--right)" : "var(--line)";
+  main.appendChild(rev);
+  dock.appendChild(btn(nextLabel, "primary", () => advVocab(hit)));
+}
+
 /* ---------- DONE ---------- */
 function renderDone(main, dock){
   const gOk = ses.gres.reduce((a, r) => a + r.ok, 0), gN = ses.gres.reduce((a, r) => a + r.total, 0);
@@ -2162,13 +2337,11 @@ function renderDone(main, dock){
   }
 
   const home = () => { ses = null; view = "home"; render(); top0(); };
-  if(ses.defs.length){
-    main.appendChild(el("div", "note", `<b>Definitionen prüfen lassen:</b> Der Knopf unten kopiert deine Definitionen mit einer fertigen Anweisung. In Claude einfügen — du siehst, ob der Kern getroffen ist und wo die Sprache hakt.`));
-    dock.appendChild(btn("Definitionen für Claude kopieren", "primary", () => copy(defsPrompt(ses.defs), "Kopiert — in Claude einfügen")));
-    const b = btn("Fertig", "ghost", home);
-    b.style.flex = "0 0 auto";
-    dock.appendChild(b);
-  } else dock.appendChild(btn("Zum Start", "primary", home));
+  main.appendChild(el("div", "note", `<b>Runde auswerten lassen:</b> Der Knopf unten kopiert die ganze Runde — jede Lücke mit Satz, deiner Antwort und deinen Begründungsschritten` + (ses.defs.length ? `, deine Definitionen` : ``) + ` und das Fehlerbild. In Claude einfügen — Claude wertet aus und trägt die Runde als Durchlauf ein.`));
+  dock.appendChild(btn("Runde für Claude kopieren", "primary", () => copy(roundReport(), "Kopiert — in Claude einfügen")));
+  const b = btn("Fertig", "ghost", home);
+  b.style.flex = "0 0 auto";
+  dock.appendChild(b);
 }
 function stepLabel(type, step){
   if(step === "sub" && type === "wf") return SUB_STEP_NAME.wf;
@@ -2196,7 +2369,8 @@ function renderTopics(main, dock){
   const vsub = {
     def:  "Begriffe in einem ganzen Satz erklären",
     find: "Zur Definition den Begriff nennen",
-    fs:   "Aus dem Writing-Drill (Fokus Drill " + FOCUS.drill + ": " + FOCUS.active.map(m => FOCUS.patterns[m].name).join(", ") + ")"
+    fs:   "Aus dem Writing-Drill (Fokus Drill " + FOCUS.drill + ": " + FOCUS.active.map(m => FOCUS.patterns[m].name).join(", ") + ")",
+    syn:  "Zwei Synonyme in derselben Wortart — wie im Oral-Teil"
   };
   Object.keys(VKIND).forEach(kind => {
     const st = kindStat(kind);

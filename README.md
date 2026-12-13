@@ -17,6 +17,7 @@ eigenständig, ohne Server.
 | Lückentexte Präpositionen bei Trends (at, in, to, of, by, from, between) | 6 Texte, 48 Lücken |
 | Begriffe definieren / Begriff zur Definition finden | 60 Begriffe |
 | Fokussätze aus dem Writing-Drill | 24, nur einzeln startbar |
+| Synonyme für den Oral-Teil (zwei Synonyme in derselben Wortart) | 35 Wörter |
 
 Essay, Reading und der mündliche Teil sind bewusst nicht in der App — die laufen im Chat mit Claude.
 
@@ -24,7 +25,7 @@ Essay, Reading und der mündliche Teil sind bewusst nicht in der App — die lau
 
 **Start — 15 Minuten:** zwei Lückentexte (die Aufgabenarten wechseln sich ab,
 dran ist, was am längsten nicht dran war), danach zwei Begriffe definieren und
-zwei Begriffe finden.
+zwei Begriffe finden und zu zwei Wörtern je zwei Synonyme nennen.
 
 **Begründen bei jeder Lücke.** Bevor du ein Wort schreibst, legst du fest, was hingehört:
 
@@ -39,6 +40,11 @@ Liegst du bei einem Schritt falsch, zeigt die App sofort die Regel und markiert
 das Signalwort im Text. Nach dem Schreiben kommt immer die ganze Begründung.
 Die Begründungen werden aus festen Regelbausteinen zusammengesetzt, damit jede
 gleich aufgebaut ist.
+
+**Runde für Claude kopieren:** Nach jeder Runde kopiert der Knopf die ganze Runde —
+jede Lücke mit Satz, Antwort, Lösung, Begründungsschritten und Zeit in Sekunden,
+die Definitionen, Begriffe und Synonyme, dazu das Fehlerbild über alle Runden. In Claude einfügen: Claude wertet
+aus und trägt die Runde als Durchlauf ein.
 
 **Fehlerbild:** zeigt pro Aufgabenart, bei welchem Schritt du am häufigsten
 danebenliegst, und was du stattdessen gewählt hast. Lässt sich kopieren.
