@@ -246,6 +246,11 @@ textarea{
   padding:12px 13px; resize:vertical;
   font-family:var(--serif); font-size:1.08rem; line-height:1.6;
 }
+.cheat summary{cursor:pointer; list-style:revert}
+.cheat p{margin:.5em 0; font-size:.9rem; line-height:1.45}
+.cheat-t{width:100%; border-collapse:collapse; font-size:.82rem; margin:.4em 0}
+.cheat-t th,.cheat-t td{border-top:1px solid var(--line); padding:6px 5px; vertical-align:top; text-align:left}
+.cheat-t th{font-size:.75rem; color:var(--ink-3); font-weight:600}
 textarea::placeholder{font-family:var(--sans); font-size:.92rem; color:var(--ink-3)}
 textarea:focus{border-color:var(--accent); outline:none; background:var(--sheet)}
 input.answer{
@@ -923,19 +928,19 @@ const GAPTEXTS = [
 
 /* ---------------- Grammatik ---------------- */
 {id:"gr-brightway", type:"gram", title:"The history of Brightway Ltd",
- s:["Brightway Ltd {0} in 1998 by two engineers from Leeds.",
+ s:["Two engineers from Leeds {0} Brightway Ltd in 1998.",
     "At first, the company {1} only small parts for cars.",
     "Before it {2} the US market in 2010, it {3} three factories in Europe.",
     "Since then, sales {4} every year.",
-    "At the moment, a new electric motor {5} in the Leeds factory.",
-    "The management expects that it {6} in more than twenty countries next year."],
- g:[{v:"to found", a:["was founded"], t:"pas", p:true, sig:["1998"], x:"<b>by two engineers</b>: Die Firma tut nichts, sie wird gegründet."},
+    "At the moment, the company {5} a new electric motor in the Leeds factory.",
+    "The management expects that the company {6} the motor in more than twenty countries next year."],
+ g:[{v:"to found", a:["founded"], t:"pas", sig:["1998"], x:"Abgeschlossen, mit Jahreszahl → Past simple."},
     {v:"to produce", a:["produced"], t:"pas", sig:["first","at"], x:"<b>At first</b> = am Anfang, also 1998. Die Geschichte ist abgeschlossen."},
     {v:"to enter", a:["entered"], t:"pas", sig:["2010"]},
     {v:"to open, already", a:["had already opened"], t:"pf", sig:["before"], x:"Vor dem Markteintritt 2010 → noch früher. <b>already</b> steht zwischen <b>had</b> und der 3. Form."},
     {v:"to grow", a:["have grown"], t:"pps", sig:["since"]},
-    {v:"to develop", a:["is being developed"], t:"pp", p:true, sig:["moment"], x:"Progressive Passiv: <b>is being</b> + 3. Form."},
-    {v:"to sell", a:["will be sold"], t:"will", p:true, sig:["next"]}]},
+    {v:"to develop", a:["is developing"], t:"pp", sig:["moment"]},
+    {v:"to sell", a:["will sell"], t:"will", sig:["next"]}]},
 
 {id:"gr-anna", type:"gram", title:"A busy week in the sales team",
  s:["Anna Weber usually {0} work at eight o'clock.",
@@ -954,19 +959,19 @@ const GAPTEXTS = [
     {v:"to sign", a:["will sign"], t:"will", sig:["tomorrow"]}]},
 
 {id:"gr-itsystem", type:"gram", title:"Our new IT system",
- s:["Last year, our old IT system {0} by a cloud solution.",
-    "Before the change, all customer data {1} on servers in the basement for over ten years.",
-    "Since the switch, every employee {2} in how to use the new software.",
-    "Every morning, the data {3} automatically.",
+ s:["Last year, our company {0} its old IT system with a cloud solution.",
+    "Before the change, we {1} all customer data on servers in the basement for over ten years.",
+    "Since the switch, our IT team {2} every employee in the new software.",
+    "Every morning, the system {3} all data automatically.",
     "Our IT manager says that the system {4} any problems so far.",
-    "Next year, the cloud contract {5} for another three years.",
+    "Next year, we {5} the cloud contract for another three years.",
     "While I {6} this report yesterday, the system crashed for the first time."],
- g:[{v:"to replace", a:["was replaced"], t:"pas", p:true, sig:["last"], x:"<b>by a cloud solution</b> → Passiv."},
-    {v:"to store", a:["had been stored"], t:"pf", p:true, sig:["before"], x:"Daten speichern sich nicht selbst → Passiv. Vor dem Wechsel letztes Jahr → Past perfect: <b>had been</b> + 3. Form."},
-    {v:"to train", a:["has been trained"], t:"pps", p:true, sig:["since"]},
-    {v:"to back up", a:["is backed up"], t:"ps", p:true, sig:["every"]},
+ g:[{v:"to replace", a:["replaced"], t:"pas", sig:["last"]},
+    {v:"to store", a:["had stored"], t:"pf", sig:["before"], x:"Vor dem Wechsel letztes Jahr → noch früher → Past perfect: <b>had</b> + 3. Form."},
+    {v:"to train", a:["has trained"], t:"pps", sig:["since"], x:"<b>our IT team</b> = it → <b>has</b>."},
+    {v:"to save", a:["saves"], t:"ps", sig:["every"], x:"<b>the system</b> = it → <b>-s</b>."},
     {v:"to cause, not", a:["has not caused"], t:"pps", sig:["far","so"], x:"<b>so far</b> → Present perfect. Das System verursacht selbst (keine) Probleme → aktiv."},
-    {v:"to renew", a:["will be renewed"], t:"will", p:true, sig:["next"]},
+    {v:"to renew", a:["will renew"], t:"will", sig:["next"]},
     {v:"to write", a:["was writing"], t:"pap", sig:["while"], x:"Das Schreiben lief, als der Absturz dazwischenkam (<b>crashed</b>)."}]},
 
 {id:"gr-mia", type:"gram", title:"Mia's start-up",
@@ -990,48 +995,129 @@ const GAPTEXTS = [
     "When it {1}, the screen was broken.",
     "I {2} your hotline five times since then, but nobody has helped me.",
     "Yesterday, while I {3} on the phone for forty minutes, the line went dead.",
-    "I {4} a refund last week, but I have not received any money yet.",
+    "Your colleague {4} me a refund last week, but I have not received any money yet.",
     "I {5} the laptop since it arrived.",
     "If I do not hear from you within a week, I {6} a lawyer."],
  g:[{v:"to buy", a:["bought"], t:"pas", sig:["march","3","on"], x:"buy – <b>bought</b> – bought."},
     {v:"to arrive", a:["arrived"], t:"pas", sig:["when","was"]},
     {v:"to call", a:["have called"], t:"pps", sig:["since"]},
     {v:"to wait", a:["was waiting"], t:"pap", sig:["while"]},
-    {v:"to promise", a:["was promised"], t:"pas", p:true, sig:["last"], x:"Ich habe nichts versprochen — mir wurde etwas versprochen → Passiv."},
+    {v:"to promise", a:["promised"], t:"pas", sig:["last"]},
     {v:"to use, not", a:["have not used"], t:"pps", sig:["since"]},
     {v:"to contact", a:["will contact"], t:"will", sig:["if"], x:"If-Satz Typ 1: <b>if</b> + Present simple, im Hauptsatz <b>will</b>."}]},
 
 {id:"gr-bank", type:"gram", title:"From our bank's annual report",
  s:["In the last financial year, our bank {0} a profit of €12 million.",
     "In 2025, the number of online customers {1} by 20 per cent.",
-    "Since January, three of our branches {2} to a competitor.",
+    "Since January, we {2} three of our branches to a competitor.",
     "Currently, our IT department {3} a new mobile app.",
-    "The app {4} next spring.",
+    "We {4} the app next spring.",
     "Many of our customers {5} for this service for years.",
-    "Before the new rules came into force in 2024, customers {6} a fee for every transfer."],
+    "Before the new rules came into force in 2024, we {6} customers a fee for every transfer."],
  g:[{v:"to make", a:["made"], t:"pas", sig:["last"]},
     {v:"to rise", a:["rose"], t:"pas", sig:["2025"], x:"rise – <b>rose</b> – risen."},
-    {v:"to sell", a:["have been sold"], t:"pps", p:true, sig:["since"], x:"Filialen verkaufen sich nicht selbst → Passiv."},
+    {v:"to sell", a:["have sold"], t:"pps", sig:["since"]},
     {v:"to build", a:["is building"], t:"pp", sig:["currently"]},
-    {v:"to launch", a:["will be launched"], t:"will", p:true, sig:["next"]},
+    {v:"to launch", a:["will launch"], t:"will", sig:["next"]},
     {v:"to ask", a:["have been asking","have asked"], t:"ppp", tt:["ppp","pps"], sig:["for","years"], x:"<b>for years</b> und noch immer → Dauer. <i>have asked</i> geht auch."},
-    {v:"to charge", a:["had been charged","were charged"], t:"pf", p:true, tt:["pf","pas"], sig:["before"], x:"Den Kunden wurde eine Gebühr berechnet → Passiv. Vor 2024 → Past perfect; <i>were charged</i> geht auch."}]},
+    {v:"to charge", a:["had charged","charged"], t:"pf", tt:["pf","pas"], sig:["before"], x:"Vor 2024 → noch früher → Past perfect; <i>charged</i> geht auch."}]},
 
 {id:"gr-fair", type:"gram", title:"Planning the trade fair",
  s:["Every year, our company {0} part in a big trade fair in Munich.",
-    "Our stand {1} by a professional agency every time.",
+    "A professional agency {1} our stand every time.",
     "At the moment, the marketing team {2} the brochures.",
     "Last year, we {3} over 300 potential customers at the fair.",
     "By the end of that year, we {4} contracts with 25 of them.",
     "I {5} on the guest list since eight o'clock this morning.",
     "I am sure the fair {6} a great success again."],
  g:[{v:"to take", a:["takes"], t:"ps", sig:["every"]},
-    {v:"to design", a:["is designed"], t:"ps", p:true, sig:["every","time"], x:"<b>by a professional agency</b> → Passiv."},
+    {v:"to design", a:["designs"], t:"ps", sig:["every","time"], x:"<b>a professional agency</b> = it → <b>-s</b>."},
     {v:"to print", a:["is printing"], t:"pp", sig:["moment"]},
     {v:"to meet", a:["met"], t:"pas", sig:["last"]},
     {v:"to sign", a:["had signed"], t:"pf", sig:["by"], x:"<b>By the end of that year</b>: Zum Zeitpunkt in der Vergangenheit war es schon passiert → Past perfect."},
     {v:"to work", a:["have been working"], t:"ppp", tt:["ppp","pps"], sig:["since"], x:"Seit heute früh und noch immer → Present perfect progressive. <i>have worked</i> wird auch akzeptiert."},
     {v:"to be", a:["will be"], t:"will", sig:["sure"], x:"Vorhersage: <b>I am sure</b> → will."}]},
+
+/* ---------------- Grammatik Passiv (nur Passiv, wie Teil a der Klausur) ---------------- */
+{id:"gp-factory", type:"gramp", title:"In the factory",
+ s:["Brightway Ltd {0} in 1998 by two engineers from Leeds.",
+    "At the moment, a new electric motor {1} in the Leeds factory.",
+    "Next year, the motor {2} in more than twenty countries.",
+    "Every day, around 500 parts {3} in the factory.",
+    "Since 2020, the machines {4} twice a year.",
+    "Before the new machines arrived last year, all parts {5} by hand.",
+    "While the old machines {6} yesterday, production stopped for two hours."],
+ g:[{v:"to found", a:["was founded"], t:"pas", p:true, sig:["1998"]},
+    {v:"to develop", a:["is being developed"], t:"pp", p:true, sig:["moment"]},
+    {v:"to sell", a:["will be sold"], t:"will", p:true, sig:["next"]},
+    {v:"to produce", a:["are produced"], t:"ps", p:true, sig:["every"], x:"<b>500 parts</b> = Mehrzahl → <b>are</b>."},
+    {v:"to check", a:["have been checked"], t:"pps", p:true, sig:["since"]},
+    {v:"to make", a:["had been made"], t:"pf", p:true, sig:["before"]},
+    {v:"to repair", a:["were being repaired"], t:"pap", p:true, sig:["while"]}]},
+
+{id:"gp-itsystem", type:"gramp", title:"Our new IT system",
+ s:["Last year, our old IT system {0} by a cloud solution.",
+    "Before the change, all customer data {1} on servers in the basement for over ten years.",
+    "Since the switch, every employee {2} in how to use the new software.",
+    "Every morning, the data {3} automatically.",
+    "Next year, the cloud contract {4} for another three years.",
+    "Right now, the new security software {5} on all laptops.",
+    "Yesterday, two old servers {6} to a recycling company."],
+ g:[{v:"to replace", a:["was replaced"], t:"pas", p:true, sig:["last"]},
+    {v:"to store", a:["had been stored"], t:"pf", p:true, sig:["before"], x:"Vor dem Wechsel letztes Jahr → noch früher → <b>had been</b> + 3. Form."},
+    {v:"to train", a:["has been trained"], t:"pps", p:true, sig:["since"], x:"<b>every employee</b> = Einzahl → <b>has</b>."},
+    {v:"to back up", a:["is backed up"], t:"ps", p:true, sig:["every"]},
+    {v:"to renew", a:["will be renewed"], t:"will", p:true, sig:["next"]},
+    {v:"to install", a:["is being installed"], t:"pp", p:true, sig:["now"]},
+    {v:"to sell", a:["were sold"], t:"pas", p:true, sig:["yesterday"], x:"sell – sold – <b>sold</b>."}]},
+
+{id:"gp-bank", type:"gramp", title:"Banking news",
+ s:["Since January, three of our branches {0} to a competitor.",
+    "The new mobile app {1} next spring.",
+    "Before the new rules came into force in 2024, customers {2} a fee for every transfer.",
+    "Every month, a report {3} to all shareholders.",
+    "In 2025, the bank {4} by a larger group.",
+    "Currently, the interest rates {5} by the central bank.",
+    "So far, more than 10,000 accounts {6} online this year."],
+ g:[{v:"to sell", a:["have been sold"], t:"pps", p:true, sig:["since"]},
+    {v:"to launch", a:["will be launched"], t:"will", p:true, sig:["next"]},
+    {v:"to charge", a:["had been charged","were charged"], t:"pf", tt:["pf","pas"], p:true, sig:["before"], x:"Vor 2024 → noch früher → Past perfect; <i>were charged</i> geht auch."},
+    {v:"to send", a:["is sent"], t:"ps", p:true, sig:["every"]},
+    {v:"to take over", a:["was taken over"], t:"pas", p:true, sig:["2025"], x:"take – took – <b>taken</b>."},
+    {v:"to review", a:["are being reviewed"], t:"pp", p:true, sig:["currently"]},
+    {v:"to open", a:["have been opened"], t:"pps", p:true, sig:["far","so"]}]},
+
+{id:"gp-service", type:"gramp", title:"Customer service",
+ s:["I {0} a refund last week, but I have not received any money yet.",
+    "Every complaint {1} within 48 hours.",
+    "Since March, all calls {2} for training purposes.",
+    "At the moment, the hotline {3} by a new team.",
+    "Tomorrow, all customers {4} about the new prices.",
+    "Before I called the hotline, my order {5} to the wrong address.",
+    "While the system {6} last night, no orders could be placed."],
+ g:[{v:"to promise", a:["was promised"], t:"pas", p:true, sig:["last"], x:"Ich habe nichts versprochen — mir wurde etwas versprochen."},
+    {v:"to answer", a:["is answered"], t:"ps", p:true, sig:["every"]},
+    {v:"to record", a:["have been recorded"], t:"pps", p:true, sig:["since"]},
+    {v:"to run", a:["is being run"], t:"pp", p:true, sig:["moment"], x:"run – ran – <b>run</b>."},
+    {v:"to inform", a:["will be informed"], t:"will", p:true, sig:["tomorrow"]},
+    {v:"to send", a:["had been sent"], t:"pf", p:true, sig:["before"]},
+    {v:"to update", a:["was being updated"], t:"pap", p:true, sig:["while"]}]},
+
+{id:"gp-fair", type:"gramp", title:"Planning the trade fair",
+ s:["Our stand {0} by a professional agency every year.",
+    "Last year, over 300 brochures {1} at the fair.",
+    "At the moment, the new brochures {2}.",
+    "So far, 50 guests {3} to our evening event.",
+    "Next week, the final guest list {4} to the organisers.",
+    "By the end of last year, contracts with 25 new customers {5}.",
+    "While the stand {6} on Monday, a wall fell over."],
+ g:[{v:"to design", a:["is designed"], t:"ps", p:true, sig:["every"]},
+    {v:"to hand out", a:["were handed out"], t:"pas", p:true, sig:["last"]},
+    {v:"to print", a:["are being printed"], t:"pp", p:true, sig:["moment"]},
+    {v:"to invite", a:["have been invited"], t:"pps", p:true, sig:["far","so"]},
+    {v:"to send", a:["will be sent"], t:"will", p:true, sig:["next"]},
+    {v:"to sign", a:["had been signed"], t:"pf", p:true, sig:["by"], x:"<b>By the end of last year</b> war es schon passiert → Past perfect."},
+    {v:"to build", a:["was being built"], t:"pap", p:true, sig:["while"], x:"Lief gerade, als etwas dazwischenkam (<b>fell over</b>)."}]},
 
 /* ---------------- Deutscher Wortkasten ---------------- */
 {id:"bx-loan", type:"box", title:"Buying a flat",
@@ -1341,37 +1427,218 @@ const VOICE_OPTS = [["a","Aktiv"],["p","Passiv"]];
 const PASSIVE_RULE = "Passiv: Das Subjekt tut nichts selbst, mit ihm wird etwas getan (oft mit <b>by</b>). Form: <b>be</b> in der passenden Zeit + 3. Form (<b>was built, has been sent, is checked</b>).";
 const ACTIVE_RULE = "Aktiv: Das Subjekt tut selbst etwas.";
 
-const CAT_OPTS = [["diff","Unterschied — um wie viel?"],["end","Endstand — wo kommt die Zahl an?"],["start","Startwert — wo geht die Zahl los?"],
-                  ["point","Stand an einem Punkt (peak, stand, level off)"],["noun","Nomen + Zahl (an increase …)"],
-                  ["time","Zeitpunkt (Jahr, Monat)"],["period","Zeitraum (from … to, between … and)"]];
-const CAT_NAME = Object.fromEntries(CAT_OPTS);
+/* Präpositionen über das Deutsche: Wie würdest du die Stelle auf Deutsch sagen? */
+const CAT_OPTS = [["diff","um — stieg um 20"],["end","auf — fiel auf 60"],["start","von … auf — von 40 auf 60"],
+                  ["point","bei — Höchststand bei 60"],["noun","von (nach einem Nomen) — ein Anstieg von 5 %"],
+                  ["time","im — im Jahr 2019, im März"],["period","zwischen … und / von … bis (Zeitraum)"]];
+const CAT_NAME = {diff:"um", end:"auf", start:"von … auf", point:"bei", noun:"von (nach Nomen)", time:"im", period:"zwischen / von … bis"};
 const CAT_RULE = {
-  diff:  "Die Zahl ist der <b>Unterschied</b>, um den sich etwas ändert → <b>by</b>. <i>Sales rose by 20,000.</i>",
-  end:   "Die Zahl ist der <b>Endstand</b>, wo es nach der Bewegung ankommt → <b>to</b>. <i>Sales fell to 10,000.</i>",
-  start: "Die Zahl ist der <b>Startwert</b> → <b>from</b>, meist mit <b>to</b> danach. <i>rose from 40,000 to 60,000</i>",
-  point: "Die Zahl ist ein <b>Stand</b> an einem Punkt. Nach <b>peak, stand, start, level off, remain stable</b> → <b>at</b>. <i>Sales peaked at 60,000.</i>",
-  noun:  "Vor der Zahl steht ein <b>Nomen</b> (an increase, a fall, a peak, a total) → <b>of</b>. <i>an increase of 5%</i>",
-  time:  "Jahr oder Monat → <b>in</b>. <i>in 2019, in March</i>",
-  period:"Zeitraum: <b>from</b> … <b>to</b>, <b>between</b> … <b>and</b>. <i>between 2018 and 2020</i>"
+  diff:  "Deutsch <b>um</b> → <b>by</b>. <i>Sales rose by 20,000</i> = Der Umsatz stieg <b>um</b> 20.000.",
+  end:   "Deutsch <b>auf</b> → <b>to</b>. <i>Sales fell to 10,000</i> = Der Umsatz fiel <b>auf</b> 10.000.",
+  start: "Deutsch <b>von</b> … auf → <b>from</b> … to. <i>rose from 40,000 to 60,000</i> = stieg <b>von</b> 40.000 auf 60.000.",
+  point: "Deutsch <b>bei</b> → <b>at</b>. <i>Sales peaked at 60,000</i> = Der Höchststand lag <b>bei</b> 60.000. Genauso nach <b>stand, level off, remain stable</b>.",
+  noun:  "Nach einem <b>Nomen</b> (an increase, a fall, a rise, a total) wird <b>von</b> zu <b>of</b>. <i>an increase of 5%</i> = ein Anstieg <b>von</b> 5 %. Nach einem Verb (<i>rose</i>) wäre es <b>by</b>.",
+  time:  "Deutsch <b>im</b> (Jahr, Monat) → <b>in</b>. <i>in 2019</i> = im Jahr 2019, <i>in March</i> = im März.",
+  period:"Deutsch <b>zwischen … und</b> → <b>between … and</b>; <b>von … bis</b> → <b>from … to</b>. <i>between 2018 and 2020</i>"
 };
 const PREP_BOX = ["at","in","to","of","by","from","between"];
 
 const GTYPE = {
   wf:   {label:"Wortbildung", short:"Wortbildung", sub:"Grundwort in die Form bringen, die die Lücke braucht",
          how:"Erst die Wortart, dann woran du sie erkennst, dann die Feinfrage, dann schreiben."},
-  gram: {label:"Grammatik", short:"Grammatik", sub:"Verb in Klammern in die richtige Zeit, aktiv oder passiv",
-         how:"Erst das Zeitsignal antippen, dann Zeitform und Aktiv/Passiv wählen, dann schreiben."},
+  gram: {label:"Grammatik · Aktiv", short:"Aktiv", sub:"Verb in Klammern in die richtige Zeit — nur Aktiv",
+         how:"Erst das Zeitsignal antippen, dann die Zeitform wählen, dann schreiben."},
+  gramp:{label:"Grammatik · Passiv", short:"Passiv", sub:"Verb in Klammern ins Passiv, in der richtigen Zeit",
+         how:"Erst das Zeitsignal antippen, dann die Zeitform wählen, dann die Passivform schreiben: be in dieser Zeit + 3. Form."},
   box:  {label:"Deutscher Wortkasten", short:"Wortkasten", sub:"Deutsche Wörter zuordnen, auf Englisch einsetzen",
          how:"Erst die Wortart, dann das deutsche Wort aus dem Kasten, dann das englische Wort schreiben. Im Kasten sind mehr Wörter als Lücken."},
   prep: {label:"Präpositionen bei Trends", short:"Präpositionen", sub:"at, in, to, of, by, from, between",
-         how:"Erst klären, was die Zahl ist, dann die Präposition antippen."}
+         how:"Erst überlegen, wie du die Stelle auf Deutsch sagen würdest (um, auf, von, bei, im …), dann die englische Präposition antippen."},
+  cond: {label:"If-Clauses", short:"If-Clauses", sub:"Typ I, II, III — Lückentext, Umformen, Übersetzen",
+         how:"Erst den Typ bestimmen, dann die Form, dann schreiben."}
 };
+const isCond = type => type === "cond";
+const isGram = type => type === "gram" || type === "gramp";
+/* Passivform je Zeit: be in dieser Zeit + 3. Form */
+const PASSIVE_FORM = {ps:"am / is / are + 3. Form", pp:"am / is / are being + 3. Form", pas:"was / were + 3. Form",
+  pap:"was / were being + 3. Form", pps:"has / have been + 3. Form", pf:"had been + 3. Form", will:"will be + 3. Form"};
 const STEP_NAME = {
   pos:"Wortart erkannt", sig:"Signalwort gefunden", sub:"Feinfrage", tense:"Zeitform gewählt", voice:"Aktiv / Passiv",
-  de:"Deutsches Wort zugeordnet", cat:"Art der Zahl erkannt", write:"Am Ende richtig geschrieben"
+  de:"Deutsches Wort zugeordnet", cat:"Deutsche Präposition erkannt", ctype:"Typ erkannt (I / II / III)", cform:"Form gewählt",
+  write:"Am Ende richtig geschrieben"
 };
 const SUB_STEP_NAME = {wf:"Feinfrage: Sache/Person, Gegenteil, Verbform"};
 const EXAM_DATE = "2027-02-11";   // M3W-Klausur, Do 08:00 (Stand 06.12.2026)
+
+/* ============================================================
+   IF-CLAUSES (Conditionals Typ I, II, III) — Klausurthema M3W
+   wie im Task sheet "If-Clauses" aus dem Kurs. Drei Formate:
+     gap  Lückentext, Verb in Klammern (v), Lösung a, Typ k, Teilsatz c ("if" / "main")
+     tr   Umformen: Satz src in Typ to umbauen
+     de   Übersetzen: deutscher Satz de, Typ k, Hinweis h
+   Bei tr und de: ifc = if-Teilsatz, main = Hauptsatz, je mit Varianten.
+   [a|b] = Varianten, [a|] = darf fehlen. Beide Reihenfolgen zählen.
+   ============================================================ */
+const COND_TYPE_OPTS = [["1","Typ I — möglich, kann gut passieren"],["2","Typ II — unwahrscheinlich / ist jetzt nicht so"],["3","Typ III — Vergangenheit, schon vorbei"]];
+const COND_TYPE_NAME = {"1":"Typ I", "2":"Typ II", "3":"Typ III"};
+const COND_FORMS = {
+  a: [["ps","Present simple"],["will","will + Grundform"],["pas","Past simple"],["would","would + Grundform"],["pf","Past perfect (had + 3. Form)"],["wh","would have + 3. Form"]]
+};
+const COND_FORM_OF = {"1":{if:"ps", main:"will"}, "2":{if:"pas", main:"would"}, "3":{if:"pf", main:"wh"}};
+const COND_RULE = {
+  a: {
+    "1":"<b>Typ I</b> — die Bedingung kann gut eintreten. <b>if + Present simple</b>, Hauptsatz <b>will + Grundform</b>. <i>If you remove the paper jam, the printer will work.</i> Nie <b>will</b> im if-Satz.",
+    "2":"<b>Typ II</b> — unwahrscheinlich oder jetzt nicht wahr. <b>if + Past simple</b>, Hauptsatz <b>would + Grundform</b>. <i>If you removed the paper jam, the printer would work.</i> Bei <b>be</b> geht <b>were</b> für alle Personen (<i>If I were you</i>), <b>was</b> bei I / he / she / it auch.",
+    "3":"<b>Typ III</b> — Vergangenheit, lässt sich nicht mehr ändern. <b>if + Past perfect (had + 3. Form)</b>, Hauptsatz <b>would have + 3. Form</b>. <i>If you had removed the paper jam, the printer would have worked.</i>"
+  }
+};
+const COND_CHEAT = `
+<p><b>1. Typ wählen</b> — frag dich: Kann das passieren?</p>
+<table class="cheat-t">
+<tr><th></th><th>if-Satz</th><th>Hauptsatz</th></tr>
+<tr><td><b>Typ I</b><br><small>kann gut passieren</small></td><td>Present simple<br><i>If you <b>pay</b> today,</i></td><td>will + Grundform<br><i>we <b>will send</b> it.</i></td></tr>
+<tr><td><b>Typ II</b><br><small>unwahrscheinlich / ist jetzt nicht so</small></td><td>Past simple<br><i>If you <b>paid</b> today,</i></td><td>would + Grundform<br><i>we <b>would send</b> it.</i></td></tr>
+<tr><td><b>Typ III</b><br><small>vorbei, nicht mehr änderbar</small></td><td>had + 3. Form<br><i>If you <b>had paid</b> yesterday,</i></td><td>would have + 3. Form<br><i>we <b>would have sent</b> it.</i></td></tr>
+</table>
+<p><b>2. Signale:</b> tomorrow, next week, ein echtes Angebot → I · <i>but, unfortunately, we don't have …</i> (jetzt nicht so) → II · yesterday, last year, schon passiert → III.</p>
+<p><b>3. Goldene Regel:</b> Im if-Satz steht <b>nie will und nie would</b>. will / would gehören nur in den Hauptsatz.</p>
+<p><b>Deutsch hilft:</b> <i>Wenn ich Zeit habe</i> → I · <i>Wenn ich Zeit hätte, würde ich …</i> → II · <i>Wenn ich Zeit gehabt hätte, hätte ich …</i> → III.</p>
+<p><b>Extras:</b> Bei <b>be</b> in Typ II geht <b>were</b> für alle (<i>If I were you</i> — feste Wendung, nur were). Steht der Hauptsatz vorn, kein Komma: <i>We will sign if you include delivery.</i> Frage: <i>Would you pay if …?</i></p>`;
+const COND_FMT = {
+  gap:{name:"Lückentext", how:"Verb in Klammern einsetzen. Beim ersten Verb im Satz erst den Typ bestimmen, dann bei jeder Lücke die Form wählen, dann schreiben."},
+  tr: {name:"Umformen",   how:"Den Satz in den angegebenen Typ umbauen. Erst die Form für den if-Satz und den Hauptsatz wählen, dann den ganzen Satz schreiben."},
+  de: {name:"Übersetzen", how:"Den deutschen Satz ins Englische übersetzen. Erst den Typ bestimmen, dann die beiden Formen, dann den ganzen Satz schreiben."}
+};
+
+const CONDTEXTS = [
+{id:"if-a-supplier", type:"cond", fmt:"gap", title:"Talking to a supplier",
+ s:["We need the parts by Friday. If you {0} them tomorrow, we {1} the machines on time.",
+    "Unfortunately, your prices are very high. If they {2} lower, we {3} more from you.",
+    "Last month, your delivery came two weeks late. If it {4} on time, we {5} an important customer.",
+    "If you {6} free delivery, we {7} the contract today."],
+ g:[{v:"to send", a:["send"], k:"1", c:"if", x:"Signal <b>tomorrow</b>, und das Senden ist gut möglich → Typ I."},
+    {v:"to finish", a:["will finish"], k:"1", c:"main"},
+    {v:"to be", a:["were"], k:"2", c:"if", x:"Signal <b>Unfortunately, your prices are very high</b>: Jetzt sind sie nicht niedrig — gedacht, nicht wahr → Typ II. <b>they</b> → were."},
+    {v:"to order", a:["would order"], k:"2", c:"main"},
+    {v:"to arrive", a:["had arrived"], k:"3", c:"if", x:"Signal <b>Last month … came late</b>: schon passiert, nicht mehr zu ändern → Typ III."},
+    {v:"not to lose", a:["would not have lost"], k:"3", c:"main", x:"Verneinung: <b>would not have</b> + 3. Form (kurz: <i>wouldn't have lost</i>)."},
+    {v:"to include", a:["include"], k:"1", c:"if", x:"Ein echtes Angebot mit <b>today</b> — kann gut passieren → Typ I. Bei <b>you</b> kein -s."},
+    {v:"to sign", a:["will sign"], k:"1", c:"main"}]},
+
+{id:"if-a-software", type:"cond", fmt:"gap", title:"A problem with the new software",
+ s:["The system crashed again yesterday. If the IT team {0} the update properly, this {1}.",
+    "We still don't have a backup server. If we {2} one, we {3} so much about crashes.",
+    "If the problem {4} next week, we {5} the software company.",
+    "Our IT manager is on holiday at the moment. If she {6} here, she {7} what to do."],
+ g:[{v:"to test", a:["had tested"], k:"3", c:"if", x:"Signal <b>yesterday</b>: Der Absturz ist schon passiert → Typ III."},
+    {v:"not to happen", a:["would not have happened"], k:"3", c:"main"},
+    {v:"to have", a:["had"], k:"2", c:"if", x:"Signal <b>We still don't have</b>: Jetzt ist es nicht so → Typ II. Past simple von have ist <b>had</b>."},
+    {v:"not to worry", a:["would not worry"], k:"2", c:"main"},
+    {v:"to continue", a:["continues"], k:"1", c:"if", x:"Signal <b>next week</b>, gut möglich → Typ I. <b>the problem</b> = it → <b>-s</b>."},
+    {v:"to call", a:["will call"], k:"1", c:"main"},
+    {v:"to be", a:["were","was"], k:"2", c:"if", x:"Signal <b>is on holiday at the moment</b>: Sie ist jetzt nicht da → Typ II."},
+    {v:"to know", a:["would know"], k:"2", c:"main"}]},
+
+{id:"if-a-fair", type:"cond", fmt:"gap", title:"Our stand at the trade fair",
+ s:["If we {0} the stand before 31 January, the organisers {1} us a lower price.",
+    "Last year, we didn't bring enough brochures. If we {2} more, we {3} more visitors.",
+    "Our sales team is very small. If the team {4} bigger, we {5} to more customers at the stand.",
+    "If the fair {6} well, we {7} back next year."],
+ g:[{v:"to book", a:["book"], k:"1", c:"if", x:"Eine echte Frist (<b>before 31 January</b>), gut möglich → Typ I."},
+    {v:"to give", a:["will give"], k:"1", c:"main"},
+    {v:"to bring", a:["had brought"], k:"3", c:"if", x:"Signal <b>Last year, we didn't bring</b>: vorbei → Typ III. bring – brought – <b>brought</b>."},
+    {v:"to reach", a:["would have reached"], k:"3", c:"main"},
+    {v:"to be", a:["were","was"], k:"2", c:"if", x:"Signal <b>is very small</b>: Jetzt ist es nicht so → Typ II."},
+    {v:"to talk", a:["would talk"], k:"2", c:"main"},
+    {v:"to go", a:["goes"], k:"1", c:"if", x:"Kann gut passieren → Typ I. <b>the fair</b> = it → <b>goes</b>."},
+    {v:"to come", a:["will come"], k:"1", c:"main"}]},
+
+{id:"if-a-tr-contracts", type:"cond", fmt:"tr", title:"Offers and contracts",
+ g:[{src:"If you lower the price, we will buy the machine.", to:"2",
+     ifc:["if you lowered the price"], main:["we would buy the machine"]},
+    {src:"If the client signs the contract, we will start the project.", to:"3",
+     ifc:["if the client had signed the contract"], main:["we would have started the project"]},
+    {src:"If we had more time, we would check every invoice.", to:"1",
+     ifc:["if we have more time"], main:["we will check every invoice"]},
+    {src:"If the bank had given us the loan, we would have opened a second shop.", to:"2",
+     ifc:["if the bank gave us the loan"], main:["we would open a second shop"]},
+    {src:"Will you pay in cash if we give you a discount?", to:"2",
+     ifc:["if we gave you a discount"], main:["would you pay in cash"], x:"Frage: <b>would</b> rückt vor das Subjekt — <i>Would you pay …?</i>"}]},
+
+{id:"if-a-tr-it", type:"cond", fmt:"tr", title:"In the IT department",
+ g:[{src:"If the server crashes, we will lose all our data.", to:"2",
+     ifc:["if the server crashed"], main:["we would lose all our data"]},
+    {src:"If Tom finishes the report, he will send it to the manager.", to:"3",
+     ifc:["if tom had finished the report"], main:["he would have sent it to the manager"]},
+    {src:"If they had trained the new staff, the launch would have gone smoothly.", to:"1",
+     ifc:["if they train the new staff"], main:["the launch will go smoothly"]},
+    {src:"If I knew the password, I would log in.", to:"3",
+     ifc:["if i had known the password"], main:["i would have logged in"]},
+    {src:"We will hire two new developers if the budget increases.", to:"2",
+     ifc:["if the budget increased"], main:["we would hire two new developers"], x:"Der Hauptsatz darf vorne stehen — dann kein Komma vor <b>if</b>."}]},
+
+{id:"if-a-de-sales", type:"cond", fmt:"de", title:"Sales and customers",
+ g:[{de:"Wenn Sie heute bestellen, liefern wir die Ware am Montag.", k:"1", h:"die Ware = the goods",
+     ifc:["if you [order|place the order|place an order] today"], main:["we will deliver the goods on monday"],
+     x:"Deutsch sagt oft Präsens für die Zukunft (<i>liefern wir</i>). Englisch braucht im Hauptsatz <b>will</b>."},
+    {de:"Wenn wir mehr Geld hätten, würden wir eine neue Maschine kaufen.", k:"2",
+     ifc:["if we had more money"], main:["we would buy a new machine"],
+     x:"<b>hätten … würden</b> → Typ II. Im if-Satz nie <b>would</b>."},
+    {de:"Wenn der Kunde früher angerufen hätte, hätten wir das Problem gelöst.", k:"3",
+     ifc:["if the [customer|client] had [called|phoned|rung] [earlier|sooner]"], main:["we would have [solved|fixed] the problem"],
+     x:"<b>hätte … angerufen</b>, <b>hätten … gelöst</b> → Typ III."},
+    {de:"An Ihrer Stelle würde ich den Vertrag nicht unterschreiben.", k:"2", h:"An Ihrer Stelle = Wenn ich Sie wäre",
+     ifc:["if i were you"], main:["i would not sign the contract"],
+     x:"Feste Wendung: <b>If I were you</b> — hier immer <b>were</b>, nie <i>was</i>."},
+    {de:"Was würden Sie tun, wenn Sie Chef der Firma wären?", k:"2", h:"Chef der Firma = head of the company",
+     ifc:["if you were [the|] head of the company"], main:["what would you do"],
+     x:"Frage im Hauptsatz: <b>What would you do</b>. Bei <b>you</b> immer <b>were</b>."}]},
+
+{id:"if-a-de-office", type:"cond", fmt:"de", title:"Everyday office problems",
+ g:[{de:"Wenn die Teile nicht pünktlich ankommen, verlieren wir den Auftrag.", k:"1", h:"der Auftrag = the order",
+     ifc:["if the parts do not arrive on time"], main:["we will lose the [order|contract]"],
+     x:"Verneinung im Present simple: <b>don't arrive</b>. Hauptsatz mit <b>will</b>, auch wenn Deutsch Präsens sagt."},
+    {de:"Wenn ich nicht so beschäftigt wäre, würde ich die Reparatur selbst machen.", k:"2", h:"die Reparatur machen = to do the repair",
+     ifc:["if i [was|were] not so busy"], main:["i would do the [repair|repairs] myself"]},
+    {de:"Wenn wir mehr Werbung gemacht hätten, hätten wir mehr verkauft.", k:"3", h:"Werbung machen = to advertise",
+     ifc:["if we had advertised more","if we had done more advertising"], main:["we would have sold more"]},
+    {de:"Wenn die Bank die Zinsen erhöhen würde, würden weniger Leute einen Kredit aufnehmen.", k:"2", h:"einen Kredit aufnehmen = to take out a loan",
+     ifc:["if the bank [raised|increased] [|the ]interest rates"], main:["fewer people would take out [loans|a loan]"],
+     x:"Deutsch <i>erhöhen würde</i> — Englisch im if-Satz nur Past simple: <b>raised</b>, nicht <i>would raise</i>."},
+    {de:"Wenn Sie das Formular ausfüllen, schicken wir Ihnen eine Bestätigung.", k:"1", h:"die Bestätigung = the confirmation",
+     ifc:["if you [fill in|fill out|complete] the form"], main:["we will send you a confirmation"]}]}
+];
+
+/* [a|b]-Varianten ausschreiben */
+function condExpand(str){
+  const m = str.match(/\[([^\]]*)\]/);
+  if(!m) return [str.replace(/\s+/g, " ").trim()];
+  return m[1].split("|").flatMap(alt => condExpand(str.slice(0, m.index) + alt + str.slice(m.index + m[0].length)));
+}
+/* Blöcke vorbereiten: Stimme an jede Lücke, bei Umformen/Übersetzen alle gültigen Sätze */
+function prepCond(tx){
+  tx.voice = "a";
+  tx.g.forEach((g, i) => {
+    g.vo = tx.voice; g.fmt = tx.fmt;
+    if(tx.fmt === "gap"){
+      g.f = COND_FORM_OF[g.k][g.c];
+      const sent = tx.s.find(x => x.includes("{" + i + "}")) || "";
+      g.first = (sent.match(/\{(\d+)\}/) || [])[1] === String(i);
+    } else {
+      if(tx.fmt === "tr") g.k = g.to;
+      const I = g.ifc.flatMap(condExpand), M = g.main.flatMap(condExpand);
+      const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+      const fix = s => s.replace(/\bi\b/g, "I").replace(/\b(monday|friday|germany|tom)\b/g, w => cap(w));
+      const q = /^(what|would|will|how|where|why|when|which)\b/.test(M[0]);
+      g.a = [];
+      I.forEach(a => M.forEach(b => { g.a.push(fix(cap(a) + ", " + b) + (q ? "?" : ".")); g.a.push(fix(cap(b) + " " + a) + (q ? "?" : ".")); }));
+      if(q){ const i0 = g.a.findIndex(x => /^(What|Would|Will)/.test(x)); if(i0 > 0) g.a.unshift(g.a.splice(i0, 1)[0]); }
+      if(!q && tx.fmt === "tr" && !/^if\b/i.test(g.src)){ const i1 = g.a.findIndex(x => !/^If\b/.test(x)); if(i1 > 0) g.a.unshift(g.a.splice(i1, 1)[0]); }
+    }
+  });
+  return tx;
+}
+CONDTEXTS.forEach(tx => GAPTEXTS.push(prepCond(tx)));
 
 /* ============================================================
    STATE
@@ -1503,8 +1770,12 @@ function normGap(t){
     .replace(/[^a-z' -]/g, " ").replace(/\s+/g, " ").trim();
 }
 function gapAccepts(gap, answer){
-  const a = normGap(answer);
-  return !!a && gap.a.some(x => normGap(x) === a);
+  /* 'd kann had oder would sein — beides probieren */
+  let cands = [String(answer).replace(/[’`]/g, "'")];
+  for(let i = 0; i < 3 && cands.some(c => /'d\b/i.test(c)); i++)
+    cands = cands.flatMap(c => /'d\b/i.test(c) ? [c.replace(/'d\b/i, " would"), c.replace(/'d\b/i, " had")] : [c]);
+  const as = cands.map(normGap).filter(Boolean);
+  return as.length > 0 && gap.a.some(x => as.includes(normGap(x)));
 }
 /* Synonym prüfen: gültig, falsche Wortart, Falle oder unbekannt */
 function synCheck(v, answer){
@@ -1582,13 +1853,16 @@ const DEF_ASK = "DEFINITIONEN — je Begriff eine Zeile: trifft meine Definition
    jeder Wortschatz-Punkt mit Antwort, dazu das Fehlerbild über alle Runden.
    Damit Claude die Runde auswerten und als Durchlauf im Second Brain eintragen kann. */
 function gapSentence(tx, n){
+  if(isCond(tx.type) && tx.fmt === "tr") return "Umformen in " + COND_TYPE_NAME[tx.g[n].to] + ": " + tx.g[n].src;
+  if(isCond(tx.type) && tx.fmt === "de") return "Übersetzen: " + tx.g[n].de;
   const sent = tx.s.find(x => x.includes("{" + n + "}")) || "";
   return sent.replace(/\{(\d+)\}/g, (m, k) => +k === n ? "[___]" : tx.g[+k].a[0]);
 }
 function gapHint(tx, g){
   if(tx.type === "wf")   return "Grundwort " + g.b.toUpperCase();
-  if(tx.type === "gram") return "Verb (" + g.v + ")";
+  if(isGram(tx.type)) return "Verb (" + g.v + ")";
   if(tx.type === "box")  return "deutsches Wort „" + g.de + "“";
+  if(isCond(tx.type))    return COND_TYPE_NAME[g.k] + (tx.fmt === "gap" ? ", Verb (" + g.v + ")" : "");
   return "";
 }
 function roundReport(){
@@ -1615,12 +1889,13 @@ function roundReport(){
   ];
   ses.gres.forEach((r, ri) => {
     const tx = r.tx;
-    L.push("", "=== Lückentext " + (ri + 1) + " · " + GTYPE[tx.type].label + " · „" + tx.title + "“ · " + r.ok + "/" + r.total + " ===");
+    L.push("", "=== Lückentext " + (ri + 1) + " · " + GTYPE[tx.type].label + (isCond(tx.type) ? " · " + COND_FMT[tx.fmt].name : "") + " · „" + tx.title + "“ · " + r.ok + "/" + r.total + " ===");
     if(tx.box) L.push("Kasten: " + tx.box.join(", "));
     tx.g.forEach((g, i) => {
       const x = r.res[i] || {ok:false, ans:"", trail:[]};
       const hint = gapHint(tx, g);
-      L.push("(" + (i + 1) + ") " + (x.ok ? "✓ " + x.ans.trim() : "✗ du: „" + (x.ans.trim() || "—") + "“ · richtig: „" + g.a.join(" / ") + "“") + (hint ? " · " + hint : "") + (x.sec !== undefined ? " (" + x.sec + " s)" : ""));
+      const sol = isCond(tx.type) && tx.fmt !== "gap" ? g.a[0] : g.a.join(" / ");
+      L.push("(" + (i + 1) + ") " + (x.ok ? "✓ " + x.ans.trim() + (x.sm ? " (selbst als richtig gewertet — bitte prüfen; Muster: „" + g.a[0] + "“)" : "") : "✗ du: „" + (x.ans.trim() || "—") + "“ · richtig: „" + sol + "“") + (hint ? " · " + hint : "") + (x.sec !== undefined ? " (" + x.sec + " s)" : ""));
       if(x.trail && x.trail.length) L.push("    Schritte: " + x.trail.map(t => t.t + (t.ok ? " ✓" : " ✗")).join(" · "));
       L.push("    Satz: " + gapSentence(tx, i));
     });
@@ -1669,14 +1944,17 @@ function explain(tx, g){
   if(tx.type === "wf"){
     out.push(`<b>${POS_NAME[g.pos]}</b> — ${sig}${SC_RULE[g.sc] || ""}`);
     if(g.sub) out.push(SUB_RULE[g.sub] + (g.sub === "neg" && g.ns ? ` Hier: <b>${esc(g.ns)}</b>.` : ""));
-  } else if(tx.type === "gram"){
+  } else if(isGram(tx.type)){
     out.push(`${sig}<b>${TENSE_NAME[g.t]}${g.p ? ", Passiv" : ""}</b>. ${TENSE_RULE[g.t]}`);
-    if(g.p) out.push(PASSIVE_RULE);
+    if(g.p) out.push(`Passivform: <b>${PASSIVE_FORM[g.t]}</b>. ` + PASSIVE_RULE);
   } else if(tx.type === "box"){
     out.push(`<b>${esc(g.de)}</b> = <b>${esc(g.a[0])}</b>.`);
     out.push(`<b>${POS_NAME[g.pos]}</b> — ${sig}${SC_RULE[g.sc] || ""}`);
   } else if(tx.type === "prep"){
     out.push(CAT_RULE[g.c]);
+  } else if(isCond(tx.type)){
+    out.push(COND_RULE.a[g.k]);
+    if(tx.fmt === "gap") out.push(`Diese Lücke ist der <b>${g.c === "if" ? "if-Satz" : "Hauptsatz"}</b> → <b>${esc(condFormName(g.f, g.vo))}</b>.`);
   }
   if(g.x) out.push(g.x);
   return out.map(p => `<p>${p}</p>`).join("");
@@ -1720,6 +1998,12 @@ function nextPart(){
 /* --- Lücke --- */
 function stepsFor(type, g){
   if(S.exam) return ["write"];
+  if(type === "gramp") return ["sig","tense","write"];
+  if(isCond(type)){
+    if(g.fmt === "gap") return g.first ? ["ctype","cform","write"] : ["cform","write"];
+    if(g.fmt === "tr")  return ["cforms","write"];
+    return ["ctype","cforms","write"];
+  }
   if(type === "wf")   return ["pos","sig","sub","write"];
   if(type === "gram") return ["sig","tense","write"];
   if(type === "box")  return ["pos","de","write"];
@@ -1748,6 +2032,8 @@ function rightOf(step, tx, g){
   if(step === "voice") return g.p ? "p" : "a";
   if(step === "de")    return g.de;
   if(step === "cat")   return g.c;
+  if(step === "ctype") return g.k;
+  if(step === "cform") return g.f;
   return null;
 }
 function labelOf(step, val, g){
@@ -1755,8 +2041,14 @@ function labelOf(step, val, g){
   if(step === "sub") return SUB_NAME[val];
   if(step === "tense") return TENSE_NAME[val];
   if(step === "voice") return val === "p" ? "Passiv" : "Aktiv";
-  if(step === "cat") return CAT_NAME[val].split(" — ")[0].split(" (")[0];
+  if(step === "cat") return CAT_NAME[val] || val;
+  if(step === "ctype") return COND_TYPE_NAME[val] || val;
+  if(step === "cform") return condFormName(val, g && g.vo);
   return val;
+}
+function condFormName(code, vo){
+  const f = COND_FORMS[vo === "p" ? "p" : "a"].find(x => x[0] === code);
+  return f ? f[1] : code;
 }
 /* Antwort auf einen Diagnoseschritt */
 function answerStep(step, val){
@@ -1768,12 +2060,19 @@ function answerStep(step, val){
     diagRec(tx.type, "sig", ok, c, g.sig[0]);
     p.trail.push({ok, t: "Signal: " + g.sig[0] + (ok ? "" : c === "?" ? " (nicht gefunden)" : " (nicht " + c + ")")});
   } else if(step === "tense"){
-    const okT = (g.tt || [g.t]).includes(val.t), okV = val.v === (g.p ? "p" : "a");
+    /* Aktiv/Passiv ist je Aufgabenart vorher angesagt — nur die Zeitform zählt */
+    const okT = (g.tt || [g.t]).includes(val.t);
     diagRec(tx.type, "tense", okT, val.t, g.t);
-    diagRec(tx.type, "voice", okV, val.v, g.p ? "p" : "a");
-    ok = okT && okV;
+    ok = okT;
     p.trail.push({ok: okT, t: TENSE_NAME[g.t] + (okT ? "" : " (nicht " + TENSE_NAME[val.t] + ")")});
-    p.trail.push({ok: okV, t: (g.p ? "Passiv" : "Aktiv") + (okV ? "" : " (nicht " + (val.v === "p" ? "Passiv" : "Aktiv") + ")")});
+  } else if(step === "cforms"){
+    const R = COND_FORM_OF[g.k];
+    const okI = val.i === R.if, okM = val.m === R.main;
+    diagRec(tx.type, "cform", okI, val.i, R.if);
+    diagRec(tx.type, "cform", okM, val.m, R.main);
+    ok = okI && okM;
+    p.trail.push({ok: okI, t: "if-Satz: " + condFormName(R.if, g.vo) + (okI ? "" : " (nicht " + condFormName(val.i, g.vo) + ")")});
+    p.trail.push({ok: okM, t: "Hauptsatz: " + condFormName(R.main, g.vo) + (okM ? "" : " (nicht " + condFormName(val.m, g.vo) + ")")});
   } else {
     const right = rightOf(step, tx, g);
     ok = val === right;
@@ -1799,6 +2098,16 @@ function answerWrite(val){
   p.done = {ok, ans: val};
   diagRec(tx.type, "write", ok, ok ? "" : val, g.a[0]);
   p.res[p.gi] = {ok, ans: val, trail: p.trail.slice(), sec: Math.round((Date.now() - p.t0) / 1000)};
+  render();
+}
+/* Übersetzen: andere Wortwahl kann auch stimmen — selbst als richtig werten, Claude prüft im Export */
+function selfOk(){
+  const p = part(), g = curGap(), tx = p.tx;
+  p.done.ok = true; p.done.sm = true;
+  const r = p.res[p.gi]; r.ok = true; r.sm = true;
+  const st = S.diag[tx.type] && S.diag[tx.type].write;
+  if(st){ st.err = Math.max(0, st.err - 1); const k = r.ans + ">" + g.a[0]; if(st.c[k]){ st.c[k]--; if(!st.c[k]) delete st.c[k]; } }
+  const last = [...ses.diagLog].reverse().find(d => d.step === "write"); if(last) last.ok = true;
   render();
 }
 function nextGap(){
@@ -1979,7 +2288,7 @@ function gapText(p, opts){
         if(r){
           s = el("span", "slot " + (r.ok ? "ok" : "bad"), r.ok ? esc(r.ans.trim()) : `<s>${esc(r.ans.trim())}</s>${esc(g.a[0])}`);
         } else {
-          const hint = tx.type === "wf" ? g.b.toUpperCase() : tx.type === "gram" ? g.v : "";
+          const hint = tx.type === "wf" ? g.b.toUpperCase() : (isGram(tx.type) || isCond(tx.type)) ? g.v : "";
           s = el("span", "slot" + (n === curGi ? " now" : ""), (n + 1) + (hint ? " · " + esc(hint) : " ____"));
         }
         span.appendChild(s);
@@ -2016,9 +2325,22 @@ function renderGap(main, dock){
   const p = part(), tx = p.tx, g = curGap(), step = curStep(), T = GTYPE[tx.type];
   const nGaps = tx.g.length;
 
-  const head = el("div", "stack tight", `<span class="label accent">${esc(T.label)} · Lücke ${p.gi + 1} von ${nGaps}</span>
-    <h2>${esc(tx.title)}</h2>` + (p.gi === 0 && p.si === 0 && !p.fb && !p.done ? `<p class="muted">${esc(S.exam ? "Klausurmodus: Wort einsetzen, ohne Begründungsschritte." : T.how)}</p>` : ""));
+  const C = isCond(tx.type), whole = C && tx.fmt !== "gap";
+  const how = C ? (S.exam ? "Klausurmodus: ohne Begründungsschritte. " + COND_FMT[tx.fmt].name + "." : COND_FMT[tx.fmt].how)
+                : (S.exam ? "Klausurmodus: Wort einsetzen, ohne Begründungsschritte." : T.how);
+  const head = el("div", "stack tight", `<span class="label accent">${esc(T.label)}${C ? " · " + esc(COND_FMT[tx.fmt].name) : ""} · ${whole ? "Satz" : "Lücke"} ${p.gi + 1} von ${nGaps}</span>
+    <h2>${esc(tx.title)}</h2>` + (p.gi === 0 && p.si === 0 && !p.fb && !p.done ? `<p class="muted">${esc(how)}</p>` : ""));
   main.appendChild(head);
+  /* If-Clauses: Spickzettel, wie man die drei Typen bildet — beim ersten Satz offen, sonst zugeklappt, im Klausurmodus weg */
+  if(C && !S.exam){
+    const d = el("details", "card cheat", `<summary><b>So bildest du If-Clauses</b></summary>${COND_CHEAT}`);
+    if(p.gi === 0 && p.si === 0 && !p.done && !p.fb) d.open = true;
+    main.appendChild(d);
+  }
+  /* Aktiv und Passiv nie gemischt — wie in der Klausur vorher angesagt */
+  if(isGram(tx.type)) main.appendChild(el("div", "note", tx.type === "gramp"
+    ? "<b>Alle Lücken in diesem Text: Passiv.</b> Jede Form mit <b>be</b> in der passenden Zeit + 3. Form."
+    : "<b>Alle Lücken in diesem Text: Aktiv.</b> Kein Passiv."));
 
   /* Kasten über dem Text: deutsche Wörter oder Präpositionen */
   if(tx.type === "box"){
@@ -2029,10 +2351,19 @@ function renderGap(main, dock){
     main.appendChild(bx);
   }
 
+  if(whole){
+    const cc = el("div", "card marked stack tight");
+    const it = g;
+    cc.innerHTML = tx.fmt === "tr"
+      ? `<span class="label">Umformen in ${COND_TYPE_NAME[it.to]}</span><p class="en">${esc(it.src)}</p>`
+      : `<span class="label">Übersetzen</span><p class="en">${esc(it.de)}</p>` + (it.h ? `<p class="small">Hilfe: ${esc(it.h)}</p>` : "");
+    main.appendChild(cc);
+  } else {
   const card = el("div", "card marked");
   const showMark = p.fb || p.done || (step !== "sig" && step !== "write" && p.steps.indexOf("sig") > -1 && p.si > p.steps.indexOf("sig"));
   card.appendChild(gapText(p, {tap: step === "sig" && !p.fb, mark: (showMark && g.sig) ? g.sig : null}));
   main.appendChild(card);
+  }
 
   if(p.trail.length){
     main.appendChild(el("div", "trail", p.trail.map(t => `<span class="${t.ok ? "ok" : "no"}">${t.ok ? "✓" : "✗"} ${esc(t.t)}</span>`).join("")));
@@ -2044,8 +2375,9 @@ function renderGap(main, dock){
     let lead;
     const st = p.fb.step;
     if(st === "sig") lead = `Das Signal ist <b>${esc(g.sig[0])}</b> (im Text markiert).`;
-    else if(st === "tense") lead = `Hier gehört <b>${TENSE_NAME[g.t]}, ${g.p ? "Passiv" : "Aktiv"}</b> hin.`;
+    else if(st === "tense") lead = `Hier gehört <b>${TENSE_NAME[g.t]}</b> hin${g.p ? ` — im Passiv: <b>${PASSIVE_FORM[g.t]}</b>` : ""}.`;
     else if(st === "de") lead = `Hier gehört <b>${esc(g.de)}</b> hin.`;
+    else if(st === "cforms"){ const R = COND_FORM_OF[g.k]; lead = `${COND_TYPE_NAME[g.k]}: if-Satz <b>${esc(condFormName(R.if, g.vo))}</b>, Hauptsatz <b>${esc(condFormName(R.main, g.vo))}</b>.`; }
     else lead = `Hier gehört <b>${esc(labelOf(st, rightOf(st, tx, g), g))}</b> hin.`;
     f.innerHTML = `<span class="label wrong">Nicht ganz</span><p>${lead}</p>` + diagWhy(st, tx, g);
     main.appendChild(f);
@@ -2059,10 +2391,13 @@ function renderGap(main, dock){
     const r = el("div", "card stack tight why");
     r.style.borderColor = ok ? "var(--right)" : "var(--line)";
     r.innerHTML = `<span class="label ${ok ? "right" : "wrong"}">${ok ? "Richtig" : "Gesucht war"}</span>
-      <p class="en">${ok ? "" : `<span class="strike">${esc(p.done.ans.trim())}</span> `}<span class="ins">${esc(g.a[0])}</span>${g.a.length > 1 ? ` <span class="small">(auch: ${esc(g.a.slice(1).join(", "))})</span>` : ""}</p>` +
+      <p class="en">${ok ? "" : `<span class="strike">${esc(p.done.ans.trim())}</span> `}<span class="ins">${esc(g.a[0])}</span>${g.a.length > 1 && !whole ? ` <span class="small">(auch: ${esc(g.a.slice(1).join(", "))})</span>` : ""}</p>` +
+      (ok && whole && p.done.ans.trim() ? `<p class="small">Du: ${esc(p.done.ans.trim())}${p.done.sm ? " — selbst als richtig gewertet, Claude prüft es im Export" : ""}</p>` : "") +
       explain(tx, g);
     main.appendChild(r);
-    dock.appendChild(btn(p.gi === nGaps - 1 ? "Text fertig" : "Nächste Lücke", "primary", nextGap));
+    if(!ok && C && tx.fmt === "de")
+      dock.appendChild(btn("Meins stimmt auch", "ghost", selfOk));
+    dock.appendChild(btn(p.gi === nGaps - 1 ? (whole ? "Block fertig" : "Text fertig") : whole ? "Nächster Satz" : "Nächste Lücke", "primary", nextGap));
     return;
   }
 
@@ -2073,50 +2408,57 @@ function renderGap(main, dock){
     ask(tx.type === "box" ? "Welche Wortart fehlt in Lücke " + (p.gi + 1) + "?" : "Welche Wortart braucht Lücke " + (p.gi + 1) + "?");
     box.appendChild(chipRow(POS_OPTS, v => answerStep("pos", v)));
   } else if(step === "sig"){
-    ask(tx.type === "gram" ? "Welches Wort sagt dir die Zeit? Tipp es im Text an." : "Woran erkennst du das? Tipp im hervorgehobenen Satz auf das Signalwort.");
+    ask(isGram(tx.type) ? "Welches Wort sagt dir die Zeit? Tipp es im Text an." : "Woran erkennst du das? Tipp im hervorgehobenen Satz auf das Signalwort.");
   } else if(step === "sub"){
     ask(SUB_Q[g.pos]);
     box.appendChild(chipRow(SUB_OPTS[g.pos], v => answerStep("sub", v), g.pos === "v" ? "" : ""));
   } else if(step === "tense"){
-    ask("Welche Zeitform — aktiv oder passiv?");
-    const pick = p.pick.tmp || (p.pick.tmp = {t:null, v:null});
-    const rowT = el("div", "chips");
-    TENSE_OPTS.forEach(([v, label]) => {
-      const c = el("button", "chip" + (pick.t === v ? " sel" : ""));
-      c.textContent = label;
-      c.addEventListener("click", () => { pick.t = v; render(); });
-      rowT.appendChild(c);
-    });
-    box.appendChild(rowT);
-    const rowV = el("div", "chips");
-    VOICE_OPTS.forEach(([v, label]) => {
-      const c = el("button", "chip" + (pick.v === v ? " sel" : ""));
-      c.textContent = label;
-      c.addEventListener("click", () => { pick.v = v; render(); });
-      rowV.appendChild(c);
-    });
-    box.appendChild(rowV);
-    const b = btn("Prüfen", "primary", () => { const v = {t: pick.t, v: pick.v}; delete p.pick.tmp; answerStep("tense", v); });
-    b.disabled = !(pick.t && pick.v);
-    dock.appendChild(b);
+    ask("Welche Zeitform?");
+    const opts = tx.type === "gramp" ? TENSE_OPTS.filter(([v]) => v !== "ppp") : TENSE_OPTS;
+    box.appendChild(chipRow(opts, v => answerStep("tense", {t: v})));
   } else if(step === "de"){
     ask("Welches deutsche Wort aus dem Kasten gehört in Lücke " + (p.gi + 1) + "?");
     const used = new Set(); tx.g.forEach((gg, i) => { if(p.res[i]) used.add(gg.de); });
     box.appendChild(chipRow(p.box.filter(w => !used.has(w)).map(w => [w, w]), v => answerStep("de", v)));
   } else if(step === "cat"){
-    ask("Was beschreibt die Zahl oder Zeitangabe an Lücke " + (p.gi + 1) + "?");
+    ask("Wie würdest du Lücke " + (p.gi + 1) + " auf Deutsch sagen?");
     box.appendChild(chipRow(CAT_OPTS, v => answerStep("cat", v), "col"));
+  } else if(step === "ctype"){
+    ask(tx.fmt === "gap" ? "Welcher Typ ist der Satz mit Lücke " + (p.gi + 1) + "?" : "Welcher Typ steckt im deutschen Satz?");
+    box.appendChild(chipRow(COND_TYPE_OPTS, v => answerStep("ctype", v), "col"));
+  } else if(step === "cform"){
+    ask("Welche Form gehört in Lücke " + (p.gi + 1) + "?");
+    box.appendChild(chipRow(COND_FORMS[g.vo], v => answerStep("cform", v), "col"));
+  } else if(step === "cforms"){
+    ask(tx.fmt === "tr" ? "Welche Formen brauchst du für " + COND_TYPE_NAME[g.to] + "?" : "Welche Formen brauchst du?");
+    const pick = p.pick.tmp || (p.pick.tmp = {i:null, m:null});
+    [["i","if-Satz"],["m","Hauptsatz"]].forEach(([key, lab]) => {
+      box.appendChild(el("span", "label", lab));
+      const row = el("div", "chips");
+      COND_FORMS[g.vo].forEach(([v, label]) => {
+        const c = el("button", "chip" + (pick[key] === v ? " sel" : ""));
+        c.textContent = label;
+        c.addEventListener("click", () => { pick[key] = v; render(); });
+        row.appendChild(c);
+      });
+      box.appendChild(row);
+    });
+    const b = btn("Prüfen", "primary", () => { const v = {i: pick.i, m: pick.m}; delete p.pick.tmp; answerStep("cforms", v); });
+    b.disabled = !(pick.i && pick.m);
+    dock.appendChild(b);
   } else if(step === "write"){
     if(tx.type === "prep"){
       ask("Welche Präposition?");
       box.appendChild(chipRow(PREP_BOX.map(w => [w, w]), v => answerWrite(v), "en"));
     } else {
       ask(tx.type === "wf" ? "Schreib das Wort aus " + g.b.toUpperCase() + " in der passenden Form."
-        : tx.type === "gram" ? "Schreib die Verbform aus „" + g.v + "“."
+        : (isGram(tx.type) || (C && tx.fmt === "gap")) ? "Schreib die Verbform aus „" + g.v + "“."
+        : whole ? (tx.fmt === "tr" ? "Schreib den ganzen Satz in " + COND_TYPE_NAME[g.to] + "." : "Schreib den ganzen Satz auf Englisch.")
         : S.exam ? "Welches englische Wort gehört in Lücke " + (p.gi + 1) + "? (aus dem deutschen Kasten)"
         : "Schreib „" + (p.pick.de || g.de) + "“ auf Englisch, passend zum Satz.");
-      const f = document.createElement("input");
-      f.type = "text"; f.className = "answer"; f.enterKeyHint = "done";
+      const f = document.createElement(whole ? "textarea" : "input");
+      if(whole){ f.rows = 3; } else { f.type = "text"; f.className = "answer"; }
+      f.enterKeyHint = "done";
       f.placeholder = "Deine Antwort …";
       f.value = p.answer || "";
       noAuto(f);
@@ -2131,7 +2473,7 @@ function renderGap(main, dock){
   }
   main.appendChild(box);
 
-  if(step !== "write" && step !== "tense"){
+  if(step !== "write" && step !== "cforms"){
     const idk = btn("Weiß nicht", "ghost", () => answerStep(step, step === "sig" ? "?" : "?"));
     dock.appendChild(idk);
   }
@@ -2141,13 +2483,15 @@ function renderGap(main, dock){
 function diagWhy(step, tx, g){
   const sig = g.sig && g.sig.length ? `Signal <b>${esc(g.sig[0])}</b>: ` : "";
   if(step === "pos" || step === "sig"){
-    if(tx.type === "gram") return `<p>${TENSE_RULE[g.t]}</p>`;
+    if(isGram(tx.type)) return `<p>${TENSE_RULE[g.t]}</p>`;
     return `<p>${sig}${SC_RULE[g.sc] || ""}</p>`;
   }
   if(step === "sub") return `<p>${SUB_RULE[g.sub]}${g.sub === "neg" && g.ns ? ` Hier: <b>${esc(g.ns)}</b>.` : ""}</p>`;
-  if(step === "tense") return `<p>${sig}${TENSE_RULE[g.t]}</p><p>${g.p ? PASSIVE_RULE : ACTIVE_RULE}</p>`;
+  if(step === "tense") return `<p>${sig}${TENSE_RULE[g.t]}</p>` + (g.p ? `<p>Im Passiv: <b>${PASSIVE_FORM[g.t]}</b>.</p>` : "");
   if(step === "de") return `<p>${sig}${SC_RULE[g.sc] || ""}</p>`;
   if(step === "cat") return `<p>${CAT_RULE[g.c]}</p>`;
+  if(step === "ctype" || step === "cform" || step === "cforms")
+    return `<p>${COND_RULE.a[g.k]}</p>` + (g.x && step === "ctype" ? `<p>${g.x}</p>` : "");
   return "";
 }
 
@@ -2406,7 +2750,7 @@ function confLabel(type, step, k){
   const [a, b] = k.split(">");
   if(step === "write") return "„" + a + "“ statt „" + b + "“";
   if(step === "sig") return (a === "?" ? "nicht gefunden" : "„" + a + "“ angetippt") + ", Signal war „" + b + "“";
-  const L = v => v === "?" ? "weiß nicht" : step === "de" ? v : labelOf(step, v);
+  const L = v => v === "?" ? "weiß nicht" : step === "de" ? v : labelOf(step, v, {vo: "a"});
   return L(a) + " statt " + L(b);
 }
 function fehlerRows(){
@@ -2414,7 +2758,7 @@ function fehlerRows(){
   Object.keys(GTYPE).forEach(type => {
     const t = S.diag[type];
     if(!t) return;
-    const steps = ["pos","sig","sub","tense","voice","de","cat","write"].filter(s => t[s] && t[s].n);
+    const steps = ["pos","sig","sub","tense","voice","de","cat","ctype","cform","write"].filter(s => t[s] && t[s].n);
     out.push({type, steps: steps.map(s => {
       const st = t[s];
       const conf = Object.entries(st.c || {}).sort((a, b) => b[1] - a[1]).slice(0, s === "write" ? 3 : 2);
@@ -2426,7 +2770,7 @@ function fehlerRows(){
 function renderFehler(main, dock){
   const rows = fehlerRows();
   if(!rows.length){
-    main.appendChild(el("div", "card", `<span class="label">Noch leer</span><p class="muted">Nach dem ersten Lückentext steht hier, an welchem Schritt du am häufigsten danebenliegst: Wortart, Signalwort, Feinfrage, Zeitform, Aktiv/Passiv oder erst beim Schreiben.</p>`));
+    main.appendChild(el("div", "card", `<span class="label">Noch leer</span><p class="muted">Nach dem ersten Lückentext steht hier, an welchem Schritt du am häufigsten danebenliegst: Wortart, Signalwort, Feinfrage, Zeitform, deutsche Präposition, If-Clause-Typ oder erst beim Schreiben.</p>`));
   }
   rows.forEach(r => {
     const c = el("div", "card stack");
