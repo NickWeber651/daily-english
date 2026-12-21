@@ -15,6 +15,8 @@ eigenständig, ohne Server.
 | Lückentexte Grammatik (Verb in Klammern, Zeitform aktiv/passiv) | 7 Texte, 49 Lücken |
 | Lückentexte deutscher Wortkasten (mehr Wörter als Lücken) | 6 Texte, 36 Lücken |
 | Lückentexte Präpositionen bei Trends (at, in, to, of, by, from, between) | 6 Texte, 48 Lücken |
+| If-Clauses Aktiv (Typ I, II, III: Lückentext, Umformen, Übersetzen) | 7 Blöcke, 44 Aufgaben |
+| If-Clauses Passiv (Typ I, II, III: Lückentext, Umformen, Übersetzen) | 7 Blöcke, 44 Aufgaben |
 | Begriffe definieren / Begriff zur Definition finden | 60 Begriffe |
 | Fokussätze aus dem Writing-Drill | 24, nur einzeln startbar |
 | Synonyme für den Oral-Teil (zwei Synonyme in derselben Wortart) | 35 Wörter |
@@ -33,6 +35,10 @@ zwei Begriffe finden und zu zwei Wörtern je zwei Synonyme nennen.
   Person? Grundwort oder Gegenteil? welche Verbform?) → schreiben
 - **Grammatik:** Zeitsignal antippen → Zeitform und Aktiv/Passiv → schreiben
 - **Wortkasten:** Wortart → deutsches Wort aus dem Kasten → englisch schreiben
+- **If-Clauses:** Typ bestimmen (I möglich, II unwahrscheinlich, III vorbei) → Form für
+  if-Satz und Hauptsatz wählen → schreiben. Aktiv und Passiv kommen nie im selben Block vor —
+  wie in der Klausur, wo es vorher angesagt wird. Beim Übersetzen kann man eine andere,
+  richtige Wortwahl selbst als richtig werten; der Export markiert das für Claude.
 - **Präpositionen:** Was ist die Zahl (Unterschied, Endstand, Stand, Nomen + Zahl,
   Zeitpunkt, Zeitraum)? → Präposition antippen
 
