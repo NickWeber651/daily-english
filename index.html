@@ -246,6 +246,11 @@ textarea{
   padding:12px 13px; resize:vertical;
   font-family:var(--serif); font-size:1.08rem; line-height:1.6;
 }
+.cheat summary{cursor:pointer; list-style:revert}
+.cheat p{margin:.5em 0; font-size:.9rem; line-height:1.45}
+.cheat-t{width:100%; border-collapse:collapse; font-size:.82rem; margin:.4em 0}
+.cheat-t th,.cheat-t td{border-top:1px solid var(--line); padding:6px 5px; vertical-align:top; text-align:left}
+.cheat-t th{font-size:.75rem; color:var(--ink-3); font-weight:600}
 textarea::placeholder{font-family:var(--sans); font-size:.92rem; color:var(--ink-3)}
 textarea:focus{border-color:var(--accent); outline:none; background:var(--sheet)}
 input.answer{
@@ -1487,6 +1492,18 @@ const COND_RULE = {
     "3":"<b>Typ III</b> — Vergangenheit, lässt sich nicht mehr ändern. <b>if + Past perfect (had + 3. Form)</b>, Hauptsatz <b>would have + 3. Form</b>. <i>If you had removed the paper jam, the printer would have worked.</i>"
   }
 };
+const COND_CHEAT = `
+<p><b>1. Typ wählen</b> — frag dich: Kann das passieren?</p>
+<table class="cheat-t">
+<tr><th></th><th>if-Satz</th><th>Hauptsatz</th></tr>
+<tr><td><b>Typ I</b><br><small>kann gut passieren</small></td><td>Present simple<br><i>If you <b>pay</b> today,</i></td><td>will + Grundform<br><i>we <b>will send</b> it.</i></td></tr>
+<tr><td><b>Typ II</b><br><small>unwahrscheinlich / ist jetzt nicht so</small></td><td>Past simple<br><i>If you <b>paid</b> today,</i></td><td>would + Grundform<br><i>we <b>would send</b> it.</i></td></tr>
+<tr><td><b>Typ III</b><br><small>vorbei, nicht mehr änderbar</small></td><td>had + 3. Form<br><i>If you <b>had paid</b> yesterday,</i></td><td>would have + 3. Form<br><i>we <b>would have sent</b> it.</i></td></tr>
+</table>
+<p><b>2. Signale:</b> tomorrow, next week, ein echtes Angebot → I · <i>but, unfortunately, we don't have …</i> (jetzt nicht so) → II · yesterday, last year, schon passiert → III.</p>
+<p><b>3. Goldene Regel:</b> Im if-Satz steht <b>nie will und nie would</b>. will / would gehören nur in den Hauptsatz.</p>
+<p><b>Deutsch hilft:</b> <i>Wenn ich Zeit habe</i> → I · <i>Wenn ich Zeit hätte, würde ich …</i> → II · <i>Wenn ich Zeit gehabt hätte, hätte ich …</i> → III.</p>
+<p><b>Extras:</b> Bei <b>be</b> in Typ II geht <b>were</b> für alle (<i>If I were you</i> — feste Wendung, nur were). Steht der Hauptsatz vorn, kein Komma: <i>We will sign if you include delivery.</i> Frage: <i>Would you pay if …?</i></p>`;
 const COND_FMT = {
   gap:{name:"Lückentext", how:"Verb in Klammern einsetzen. Beim ersten Verb im Satz erst den Typ bestimmen, dann bei jeder Lücke die Form wählen, dann schreiben."},
   tr: {name:"Umformen",   how:"Den Satz in den angegebenen Typ umbauen. Erst die Form für den if-Satz und den Hauptsatz wählen, dann den ganzen Satz schreiben."},
@@ -2314,6 +2331,12 @@ function renderGap(main, dock){
   const head = el("div", "stack tight", `<span class="label accent">${esc(T.label)}${C ? " · " + esc(COND_FMT[tx.fmt].name) : ""} · ${whole ? "Satz" : "Lücke"} ${p.gi + 1} von ${nGaps}</span>
     <h2>${esc(tx.title)}</h2>` + (p.gi === 0 && p.si === 0 && !p.fb && !p.done ? `<p class="muted">${esc(how)}</p>` : ""));
   main.appendChild(head);
+  /* If-Clauses: Spickzettel, wie man die drei Typen bildet — beim ersten Satz offen, sonst zugeklappt, im Klausurmodus weg */
+  if(C && !S.exam){
+    const d = el("details", "card cheat", `<summary><b>So bildest du If-Clauses</b></summary>${COND_CHEAT}`);
+    if(p.gi === 0 && p.si === 0 && !p.done && !p.fb) d.open = true;
+    main.appendChild(d);
+  }
   /* Aktiv und Passiv nie gemischt — wie in der Klausur vorher angesagt */
   if(isGram(tx.type)) main.appendChild(el("div", "note", tx.type === "gramp"
     ? "<b>Alle Lücken in diesem Text: Passiv.</b> Jede Form mit <b>be</b> in der passenden Zeit + 3. Form."
